@@ -41,6 +41,14 @@ The family was never rated, so these were worked out from their current in-game 
 |---|---|---|---|---|
 | Raven Boy & Shadow Pup | 7 | 9 | 5 | 8 |
 
+## Final boss (Alex, Nov 28 2026)
+
+| Character | Power | Speed | Defense | Range |
+|---|---|---|---|---|
+| Reaper | 10 | 7 | 6 | 9 |
+
+Alex's exception to the 50% rule: Reaper is meant to be the strongest fighter, about **60%** in `tests/sim_one.py reaper 20` ("boss, still beatable"), and his super the strongest (68) but earned at half speed.
+
 ## The rule: ratings are binding (Alex, Nov 20 2026)
 Every monster's in-game stats must match its ratings here, "so characters don't completely out do one another". When a monster wins too much or too little, **don't change its ratings to fix it**: tune attack startup/recovery, hitbox reach, special recharge and counterplay instead, until `tests/sim_one.py <key> 20` is near 50%.
 
