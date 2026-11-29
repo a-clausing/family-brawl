@@ -39,7 +39,9 @@ The family was never rated, so these were worked out from their current in-game 
 
 | Character | Power | Speed | Defense | Range |
 |---|---|---|---|---|
-| Raven Boy & Shadow Pup | 7 | 9 | 5 | 8 |
+| Raven Boy & Shadow Pup | 7 | 9 | 7 | 8 |
+
+Defense was 5 in the spec; Alex raised it to 7 on Nov 28 2026 ("they lose health far too quickly") with no trade-off elsewhere.
 
 ## Final boss (Alex, Nov 28 2026)
 
