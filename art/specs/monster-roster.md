@@ -35,6 +35,12 @@ The family was never rated, so these were worked out from their current in-game 
 | Haddie | 3 | 8 | 4 | 5 |
 | Harper | 3 | 7 | 2 | 8 |
 
+## Heroes (Alex, Nov 28 2026)
+
+| Character | Power | Speed | Defense | Range |
+|---|---|---|---|---|
+| Raven Boy & Shadow Pup | 7 | 9 | 5 | 8 |
+
 ## The rule: ratings are binding (Alex, Nov 20 2026)
 Every monster's in-game stats must match its ratings here, "so characters don't completely out do one another". When a monster wins too much or too little, **don't change its ratings to fix it**: tune attack startup/recovery, hitbox reach, special recharge and counterplay instead, until `tests/sim_one.py <key> 20` is near 50%.
 

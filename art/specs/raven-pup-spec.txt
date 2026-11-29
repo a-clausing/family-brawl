@@ -1,0 +1,105 @@
+Add a new playable fighter to Family Brawl called Raven Boy & Shadow Pup.
+
+They are a duo fighter controlled as one character, similar to a superhero and his loyal sidekick. They share one health bar, one super meter and one character selection slot.
+
+Character design
+
+* Raven Boy: Athletic young superhero with brown hair, a purple #8 jersey, purple cape, black pants and black-and-white shoes.
+* Shadow Pup: Black dog with a white chest, blue cape and blue collar.
+* Primary character color: Raven purple.
+* Fighting style: Fast, agile, coordinated superhero attacks.
+
+Sprite implementation
+
+Use the attached sprite sheet and remove the bright green background completely. Extract each animation frame individually, maintaining consistent character proportions, scale and baseline alignment.
+
+Important: Raven Boy and Shadow Pup must remain together during all standard animations, including:
+
+* Idle and walking
+* Jumping and ducking
+* Blocking and rolling
+* Punching and kicking
+* Throwing
+* Taking damage
+* Getting knocked down
+* Getting back up
+* Victory celebrations
+
+Shadow Pup should move naturally alongside Raven Boy. They should only separate during their special and super moves. Do not treat Shadow Pup as an independent fighter with separate health or controls.
+
+Special Move — Shadow Rush
+
+Raven Boy points toward the enemy, commanding Shadow Pup to attack.
+
+1. Shadow Pup separates from Raven Boy.
+2. Shadow Pup sprints rapidly across the arena.
+3. He lunges and bites every opponent in his path.
+4. Each opponent can only receive damage once per charge.
+5. Purple and blue speed trails follow Shadow Pup.
+6. Each successful bite produces a small impact effect and knockback.
+7. Shadow Pup returns to Raven Boy after completing the attack.
+
+Raven Boy remains on the ground during the attack. Shadow Pup cannot be independently damaged or defeated.
+
+Super Move — The Flying Pup
+
+A powerful coordinated aerial attack involving both characters.
+
+Animation sequence:
+
+1. Raven Boy and Shadow Pup crouch and begin charging their energy.
+2. Purple and blue energy builds around them.
+3. Both strike a dramatic superhero power pose.
+4. Both launch vertically into the air at incredible speed.
+5. They turn toward their assigned opponents and fly toward them like torpedoes, with their arms or front paws extended forward.
+6. Raven Boy leaves a purple energy trail, while Shadow Pup leaves a blue energy trail.
+7. Upon impact, each creates a large energy explosion, dealing heavy damage and knockback.
+8. Both characters return to their original position together and resume their normal fighting stance.
+
+Targeting logic:
+
+* If there is only one opponent, both characters target that opponent, delivering two consecutive impacts.
+* If there are two or more opponents, Raven Boy targets the closest living opponent and Shadow Pup targets the second-closest living opponent.
+* Determine targets automatically when the super is activated.
+* Never target teammates or defeated opponents.
+* Raven Boy and Shadow Pup must be rendered independently during the flying attack so they can travel toward different targets.
+
+Character stats
+
+Use the following ratings on a 10-point scale:
+
+* Power: 7/10
+* Speed: 9/10
+* Defense: 5/10
+* Range: 8/10
+
+Strengths
+
+* Excellent mobility and attack speed.
+* Strong ranged special attack.
+* Effective against multiple opponents.
+* Super can attack two separate targets.
+* Versatile combination of close-range and long-range combat.
+
+Weaknesses
+
+* Below-average defense.
+* Moderate basic attack damage.
+* Special move leaves Raven Boy without his companion temporarily.
+* Relies on coordinated abilities to maximize damage.
+
+Implementation requirements
+
+* Add the duo to the character selection screen.
+* Support all existing game modes, including multiplayer and AI-controlled opponents.
+* Integrate their abilities into the existing combat, collision, damage, cooldown and super meter systems.
+* Shadow Pup must not create a second player collision body during standard movement.
+* Extract separate sprites for Raven Boy and Shadow Pup wherever necessary for their special and super attacks.
+* If the sprite sheet is missing any necessary frames, use appropriate existing frames or transformations to complete the animation smoothly.
+* Balance damage and cooldowns against the existing fighter roster.
+* Maintain the existing game’s art style, animation quality and fighter scaling.
+* Do not modify unrelated characters or gameplay mechanics.
+* Test both abilities in one-on-one and multi-opponent battles before deploying.
+* Ensure the characters always reunite after an attack, including if a target is defeated or an animation is interrupted.
+
+Complete the implementation, test it, and deploy the updated game to GitHub Pages.

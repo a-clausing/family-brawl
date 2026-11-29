@@ -477,6 +477,14 @@ details.howto summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:
         <span class="spc">Special: Void Grasp</span>
       </button>
       </div>
+      <div class="picks" data-group="HEROES">
+      <button class="pick" data-c="raven" aria-pressed="false" style="--fc:#9b3dff">
+        <img class="tport" alt="" data-port="raven">
+        <span class="badges"></span>
+        <span class="nm">RAVEN BOY &amp; SHADOW PUP</span>
+        <span class="spc">Special: Shadow Rush</span>
+      </button>
+      </div>
       </div></div>
     </section>
     <aside class="fs-side">
@@ -522,6 +530,7 @@ details.howto summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:
             <button data-o="demon" aria-pressed="false">Demon Lord</button>
             <button data-o="dragon" aria-pressed="false">Dragon</button>
             <button data-o="forgotten" aria-pressed="false">Forgotten</button>
+            <button data-o="raven" aria-pressed="false">Raven &amp; Pup</button>
             <button data-o="random" aria-pressed="true">Random</button>
           </div>
         </div>
@@ -615,6 +624,7 @@ details.howto summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:
 @@asset:demon-sheet.js@@
 @@asset:dragon-sheet.js@@
 @@asset:forgotten-sheet.js@@
+@@asset:raven-sheet.js@@
 @@asset:ac-sheet.js@@
 </script>
 <script>
@@ -870,9 +880,25 @@ const CH = {
       // squeezed and flung away (a big hop back on their feet). Pushes away, unlike the Demon Lord's Soul Grasp.
       special:{st:11, ac:0, rc:16, cost:40}
     }
+  },
+  raven: {   // hero duo (Nov 28 2026; Alex's spec art/specs/raven-pup-spec.txt, ratings Power 7, Speed 9, Defense 5, Range 8).
+    // Raven Boy and his dog Shadow Pup, played as one fighter: one health bar, one meter, ONE body (w covers both; the pup
+    // stands in front of him). They're drawn together in every frame except Shadow Rush (the pup runs off alone, pupStep)
+    // and From Above (both fly to their own targets).
+    key:'raven', name:'RAVEN BOY & SHADOW PUP', short:'RAVEN & PUP', speed:2.15, jump:-6.4, grav:0.31, weight:1.05, armor:0.07, jumpVx:2.2, w:30, h:46,
+    meterCol:'#9b3dff',
+    moves:{
+      punch:{st:3, ac:3, rc:8,  dmg:6, kb:1.6, hs:14, bs:9,  box:[8,25,-40,-30]},
+      low:  {st:4, ac:3, rc:9,  dmg:6, kb:1.3, hs:13, bs:8,  box:[8,24,-24,-6]},
+      kick: {st:5, ac:4, rc:12, dmg:11, kb:2.8, hs:18, bs:11, box:[8,27,-34,-12]},
+      air:  {st:3, ac:12,rc:4,  dmg:8, kb:2.2, hs:16, bs:9,  box:[2,22,-16,2]},
+      // SHADOW RUSH: Raven points, Shadow Pup sprints along the floor, biting every opponent in his path once, then runs back.
+      // Raven holds his point until the pup is back (pupStep), so a whiff can be punished.
+      special:{st:10, ac:0, rc:12, cost:40}
+    }
   }
 };
-CH.ac.altMeterCol='#ff4a3d'; CH.becky.altMeterCol='#ff3b6b'; CH.bmoney.altMeterCol='#2fe0a8'; CH.winston.altMeterCol='#ff8a1f'; CH.haddie.altMeterCol='#3b9dff'; CH.harper.altMeterCol='#2fe07a'; CH.slime.altMeterCol='#b05cff'; CH.goblin.altMeterCol='#4a7dff'; CH.imp.altMeterCol='#3b8cff'; CH.skeleton.altMeterCol='#5ce07a'; CH.orc.altMeterCol='#3b7cff'; CH.troll.altMeterCol='#b05cff'; CH.ogre.altMeterCol='#3b7cff'; CH.golem.altMeterCol='#7ee01f'; CH.demon.altMeterCol='#3fd0ff'; CH.dragon.altMeterCol='#3fa9ff'; CH.forgotten.altMeterCol='#c8e03a';
+CH.ac.altMeterCol='#ff4a3d'; CH.becky.altMeterCol='#ff3b6b'; CH.bmoney.altMeterCol='#2fe0a8'; CH.winston.altMeterCol='#ff8a1f'; CH.haddie.altMeterCol='#3b9dff'; CH.harper.altMeterCol='#2fe07a'; CH.slime.altMeterCol='#b05cff'; CH.goblin.altMeterCol='#4a7dff'; CH.imp.altMeterCol='#3b8cff'; CH.skeleton.altMeterCol='#5ce07a'; CH.orc.altMeterCol='#3b7cff'; CH.troll.altMeterCol='#b05cff'; CH.ogre.altMeterCol='#3b7cff'; CH.golem.altMeterCol='#7ee01f'; CH.demon.altMeterCol='#3fd0ff'; CH.dragon.altMeterCol='#3fa9ff'; CH.forgotten.altMeterCol='#c8e03a'; CH.raven.altMeterCol='#ffc23d';
 // Fighters are drawn 10% larger than the original design; scale their bodies and attack reach to match.
 const FIGHTER_SCALE=1.1;
 for(const c of Object.values(CH)){
@@ -902,7 +928,7 @@ for(const [k,r] of [['winston',1.1],['haddie',60/63]]){
   for(const m of Object.values(c.moves)) if(m.box) m.box=m.box.map(v=>Math.round(v*r));
 }
 // Per-fighter heights in pixels (Alex's 60–99 ratings: 50px = 60, 59px = 99). Art, hit area and reach grow together.
-const FIGHTER_H={ac:53, becky:51, orc:53, troll:58, ogre:58, golem:58, demon:58, dragon:58, forgotten:61};   // the Orc Brute: AC's height (Alex), bulkier through his art and width
+const FIGHTER_H={ac:53, becky:51, orc:53, troll:58, ogre:58, golem:58, demon:58, dragon:58, forgotten:61, raven:51};   // the Orc Brute: AC's height (Alex), bulkier through his art and width
 for(const [k,th] of Object.entries(FIGHTER_H)){
   const c=CH[k], r=th/c.h;
   c.drawK=r; c.h=th; c.w=Math.round(c.w*r);
@@ -1270,7 +1296,7 @@ function bkFrame(f){
 }
 // ---- Super move sheets (one per fighter) + alternate-color versions for mirror matches
 const SUPERS=window.SUPERS, SUPIMG={}, ALT_S={}, supReady={};
-const ALT_RULES={forgotten:[(h,s)=>h>=265&&h<=330&&s>0.35,120,1],dragon:[(h,s)=>h>=12&&h<=50&&s>0.5,190,1],demon:[(h,s)=>(h>=330||h<=25)&&s>0.45,200,1],golem:[(h,s)=>h>=265&&h<=320&&s>0.4,150,1],ogre:[(h,s)=>h>=18&&h<=42&&s>0.62,200,1],troll:[(h,s)=>h>=12&&h<=45&&s>0.5,250,1],orc:[(h,s)=>(h>=340||h<=20)&&s>0.4,210,1],skeleton:[(h,s)=>h>=265&&h<=350&&s>0.2,180,1],goblin:[(h,s)=>h>=45&&h<=82&&s>0.35,170,1],ac:[(h,s)=>h>=190&&h<=255&&s>0.3,150,1],brick:[(h,s)=>(h>=345||h<=22)&&s>0.5,205,1],
+const ALT_RULES={raven:[(h,s)=>h>=262&&h<=320&&s>0.3,120,1],forgotten:[(h,s)=>h>=265&&h<=330&&s>0.35,120,1],dragon:[(h,s)=>h>=12&&h<=50&&s>0.5,190,1],demon:[(h,s)=>(h>=330||h<=25)&&s>0.45,200,1],golem:[(h,s)=>h>=265&&h<=320&&s>0.4,150,1],ogre:[(h,s)=>h>=18&&h<=42&&s>0.62,200,1],troll:[(h,s)=>h>=12&&h<=45&&s>0.5,250,1],orc:[(h,s)=>(h>=340||h<=20)&&s>0.4,210,1],skeleton:[(h,s)=>h>=265&&h<=350&&s>0.2,180,1],goblin:[(h,s)=>h>=45&&h<=82&&s>0.35,170,1],ac:[(h,s)=>h>=190&&h<=255&&s>0.3,150,1],brick:[(h,s)=>(h>=345||h<=22)&&s>0.5,205,1],
   becky:[(h,s)=>h>=70&&h<=170&&s>0.22,232,1.45],volt:[(h,s)=>h>=38&&h<=70&&s>0.4,150,1],bmoney:[(h,s)=>h>=255&&h<=315&&s>0.3,240,1],winston:[(h,s)=>h>=185&&h<=240&&s>0.3,178,1],haddie:[(h,s)=>(h>=340||h<=15)&&s>0.45,205,1],harper:[(h,s)=>h>=295&&h<=345&&s>0.4,170,1],imp:[(h,s)=>(h<=16||h>=340)&&s>0.45,210,1],slime:[(h,s)=>h>=55&&h<=140&&s>0.3,180,1]};
 for(const k of Object.keys(SUPERS)){ const im=new Image(); SUPIMG[k]=im;
   im.onload=()=>{ supReady[k]=true; const r=ALT_RULES[k]; if(r) makeAlt(k,im,r[0],r[1],r[2],ALT_S); }; im.src=SUPERS[k].src; }
@@ -1359,6 +1385,9 @@ DRIMG.src=DRS.src;
 const FOS=window.FO_SHEET, FOIMG=new Image(); let foReady=false;   // The Forgotten One: standard sprite-sheet layout (stdFrame)
 FOIMG.onload=()=>{ foReady=true; makeAlt('forgotten',FOIMG,(h,s)=>h>=265&&h<=330&&s>0.35,120); };   // mirror match: purple -> olive gold
 FOIMG.src=FOS.src;
+const RVS=window.RV_SHEET, RVIMG=new Image(); let rvReady=false;   // Raven Boy & Shadow Pup: standard sprite-sheet layout (stdFrame)
+RVIMG.onload=()=>{ rvReady=true; makeAlt('raven',RVIMG,(h,s)=>h>=262&&h<=320&&s>0.3,120); };   // mirror match: raven purple -> gold
+RVIMG.src=RVS.src;
 function gobFrame(f){   // Goblin v1 art (unused since v2 uses stdFrame; kept for reference): idle 0-5, walk 0-6, jump 0-7, duck 0-4, roll 0-6, block 0-5, punch 0-5, kick 0-6, hit 0-6, down 0-5, getup 0-3, win 0-4, special 0-8
   const key=f.state+(f.move||'');
   if(f.vS!==key){ f.vS=key; f.vA=f.anim; }
@@ -1411,6 +1440,7 @@ function stdFrame(f){   // fighters drawn with Alex's sprite-sheet prompt (art/s
     case 'hit': return 'hit'+Math.min(2,Math.floor(t/5));
     case 'ko': if(!f.onGround) return t<8?'down0':'down1'; return f.landT<6?'down2':'down3';
     case 'win': if(f.key==='ogre'||f.key==='golem'||f.key==='demon'||f.key==='dragon'||f.key==='forgotten') return t<10?'win0':t<22?'win1':'win2';   // Iron Ogre: pulls the axe, raises it and holds it overhead
+      if(f.key==='raven') return t<8?'win0':t<18?'win1':t<28?'win2':'win3';   // fist pump, then both arms up (the pup howls)
       return t<10?'win0':'win'+(1+Math.floor(t/12)%2);
     case 'attack': {
       const m=f.cfg.moves[f.move], k=f.mf, st=m.st, ac=m.ac, rc=m.rc||0;
@@ -1433,6 +1463,12 @@ function stdFrame(f){   // fighters drawn with Alex's sprite-sheet prompt (art/s
           if(f.key==='bmoney'){   // Purple Slash: 0 stance, 1 draws the sword, 2-3 raises it overhead, 4 swings down, 5 the crescent leaves, 6 follow-through
             if(k<st*0.3) return 'special0'; if(k<st*0.6) return 'special1'; if(k<st*0.85) return 'special2'; if(k<st) return 'special3';
             if(k<st+3) return 'special4'; return k<st+10?'special5':k<st+rc*0.8?'special6':'special0';
+          }
+          if(f.key==='raven'){   // Shadow Rush: 0-2 crouch and point the pup on (together), then Raven points alone ('rpoint') while
+            // the pup is out (pupStep), 6 the pup back at his side
+            if(k<st*0.35) return 'special0'; if(k<st*0.7) return 'special1'; if(k<st) return 'special2';
+            if(G.proj.some(p=>p.type==='pup'&&p.owner===f)) return 'rpoint';
+            return k<st+rc*0.7?'special6':'idle0';
           }
           if(f.key==='orc'){   // Shoulder Charge: 0 stance, 1 crouch, 2 lean in, 3-5 charging (speed lines), 6 recover
             if(k<st*0.4) return 'special0'; if(k<st*0.75) return 'special1'; if(k<st) return 'special2';
@@ -1561,10 +1597,11 @@ const SHEETS={ac:{S:()=>ACS,img:()=>ACIMG,frame:stdFrame,ready:()=>acReady},   /
   golem:{S:()=>GMS,img:()=>GMIMG,frame:stdFrame,ready:()=>gmReady},
   demon:{S:()=>DLS,img:()=>DLIMG,frame:stdFrame,ready:()=>dlReady},
   dragon:{S:()=>DRS,img:()=>DRIMG,frame:stdFrame,ready:()=>drReady},
-  forgotten:{S:()=>FOS,img:()=>FOIMG,frame:stdFrame,ready:()=>foReady}};
+  forgotten:{S:()=>FOS,img:()=>FOIMG,frame:stdFrame,ready:()=>foReady},
+  raven:{S:()=>RVS,img:()=>RVIMG,frame:stdFrame,ready:()=>rvReady}};
 // Free-for-all can have up to four of the same fighter: color sets 2 and 3 rotate the accent hue further
-const PAL_SHIFT={ac:[263,183],brick:[116,276],becky:[165,290],volt:[301,226],bmoney:[75,120],winston:[273,73],haddie:[120,280],harper:[60,240],slime:[120,240],imp:[120,270],goblin:[200,290],skeleton:[60,150],orc:[120,240],troll:[120,240],ogre:[120,240],golem:[120,240],demon:[120,240],dragon:[120,240],forgotten:[120,240]};
-const PAL_COL={ac:['#3ddc5a','#ffc23d'],brick:['#3ddc5a','#b05cff'],becky:['#b05cff','#ffc23d'],volt:['#ff4a3d','#b05cff'],bmoney:['#ff4a3d','#ffc23d'],winston:['#3ddc5a','#c05cff'],haddie:['#3ddc5a','#ffc23d'],harper:['#ffc23d','#b05cff'],slime:['#3b9dff','#ff3b8a'],imp:['#3ddc5a','#b05cff'],goblin:['#b05cff','#ff3b6b'],skeleton:['#ffc23d','#ff3b6b'],orc:['#3b9dff','#b05cff'],troll:['#3b9dff','#ff3b6b'],ogre:['#3ddc5a','#b05cff'],golem:['#3b9dff','#ffc23d'],demon:['#3ddc5a','#ffc23d'],dragon:['#3ddc5a','#b05cff'],forgotten:['#3ddc5a','#ffc23d']};
+const PAL_SHIFT={ac:[263,183],brick:[116,276],becky:[165,290],volt:[301,226],bmoney:[75,120],winston:[273,73],haddie:[120,280],harper:[60,240],slime:[120,240],imp:[120,270],goblin:[200,290],skeleton:[60,150],orc:[120,240],troll:[120,240],ogre:[120,240],golem:[120,240],demon:[120,240],dragon:[120,240],forgotten:[120,240],raven:[60,180]};
+const PAL_COL={ac:['#3ddc5a','#ffc23d'],brick:['#3ddc5a','#b05cff'],becky:['#b05cff','#ffc23d'],volt:['#ff4a3d','#b05cff'],bmoney:['#ff4a3d','#ffc23d'],winston:['#3ddc5a','#c05cff'],haddie:['#3ddc5a','#ffc23d'],harper:['#ffc23d','#b05cff'],slime:['#3b9dff','#ff3b8a'],imp:['#3ddc5a','#b05cff'],goblin:['#b05cff','#ff3b6b'],skeleton:['#ffc23d','#ff3b6b'],orc:['#3b9dff','#b05cff'],troll:['#3b9dff','#ff3b6b'],ogre:['#3ddc5a','#b05cff'],golem:['#3b9dff','#ffc23d'],demon:['#3ddc5a','#ffc23d'],dragon:['#3ddc5a','#b05cff'],forgotten:['#3ddc5a','#ffc23d'],raven:['#ff3b6b','#3ddc5a']};
 const PALS={2:{},3:{}}, PALS_S={2:{},3:{}}, PALS_P={2:{},3:{}}, PALS_C={2:{},3:{}};
 function ensurePal(key,p){
   if(p<2) return; const r=ALT_RULES[key], sh=PAL_SHIFT[key][p-2];
@@ -2333,7 +2370,7 @@ const G={fmode:(()=>{ try{ return localStorage.getItem('nrb.fmode')||'1v1'; }cat
   rules:{mode:'bestof',bestOf:5,minutes:2,stocks:3}, mclock:0, sudden:false, mode:'menu', paused:false, diff:'normal', pick:'ac', cpuPick:'random', f:null, proj:[], parts:[], shake:0, hitstop:0, slow:0,
   round:1, timer:60, ft:0, phase:'intro', pt:0, winner:null, combo:null, t:0};
 
-const FIGHTERS=['ac','becky','bmoney','winston','haddie','harper','slime','imp','goblin','skeleton','orc','troll','ogre','golem','demon','dragon','forgotten'];   // Brick and Volt removed Nov 20 2026 (Alex is making new monsters)
+const FIGHTERS=['ac','becky','bmoney','winston','haddie','harper','slime','imp','goblin','skeleton','orc','troll','ogre','golem','demon','dragon','forgotten','raven'];   // Brick and Volt removed Nov 20 2026 (Alex is making new monsters)
 const MAXHP=200;
 // Fight Options: 'bestof' (1/3/5/7 rounds, 60s per round) or 'mostwins' (most KOs in 1-4 minutes, then sudden death)
 const OPT_DEFAULT={mode:'bestof',bestOf:5,minutes:2,stocks:3};
@@ -2386,7 +2423,7 @@ function startRound(){
 // Specials (Alex, Nov 20 2026): no longer earned with meter (only supers are). They're free, one out at a time, and
 // recharge; the stronger the special, the longer the wait (frames, 60 = 1 s). The dagger and fireball hit like a punch,
 // so they come back fast. Every special ends on the first fighter it hits.
-const SKILL_CD_BY={goblin:36, imp:36, becky:90, haddie:90, slime:90, skeleton:150, orc:120, troll:180, ogre:240, golem:120, demon:140, dragon:90, forgotten:210, harper:120, bmoney:135, winston:135, ac:105};
+const SKILL_CD_BY={goblin:36, imp:36, becky:90, haddie:90, slime:90, skeleton:150, orc:120, troll:180, ogre:240, golem:120, demon:140, dragon:90, forgotten:210, raven:150, harper:120, bmoney:135, winston:135, ac:105};
 const skillCDOf=f=>SKILL_CD_BY[f.key]||120;
 // CAVE TROLL'S STOMP (Alex's spec): a foot stomp whose small shockwave hits everyone on the ground within STOMP_R of his
 // body on either side, for moderate damage and a small hop back (never a knockdown). Fighters in the air above it are missed.
@@ -2452,6 +2489,37 @@ function graspStep(p){
 // recoil (1 chip); a miss fades at full reach. He holds the reaching pose until they're back, so a miss can be punished.
 const FO_HOVER=4, FO_REACH0=27, FO_REACH_Y=32, VOID_V=6.5, VOID_RANGE=100, VOID_DMG=4, VOID_SQUEEZE=8, VOID_HOLD=22, VOID_PUSH=5.0, VOID_HOP=-3.0;
 const VOID_FX=['#e7a8ff','#b05cff','#ffffff'], VOID_FX_ALT=['#f3ff9a','#c8e03a','#ffffff'];
+// SHADOW RUSH (Raven Boy & Shadow Pup): the pup sprints PUP_V px/frame along the floor up to PUP_RANGE (~5 bodies; Range 8),
+// biting every opponent in his path once (p.hitl) for PUP_DMG with a punch-like flinch, then turns and runs back to Raven.
+// Alex: it can only be jumped (blocking doesn't help; a dodge roll still passes through it like any special). If Raven is
+// hit, knocked down, thrown or starts a super, or the round ends, the pup vanishes in a puff and is back at his side at once,
+// so the two are never apart outside the special.
+const PUP_V=8, PUP_BACK_V=10, PUP_RANGE=170, PUP_DMG=9, PUP_JUMP=14;   // PUP_JUMP: feet this far above the floor clear the pup
+const PUP_FX=['#d9a8ff','#9b3dff','#5aa8ff','#ffffff'], PUP_FX_ALT=['#ffe39a','#ffc23d','#5aa8ff','#ffffff'];
+function pupStep(p){
+  const f=p.owner, FX=f.alt?PUP_FX_ALT:PUP_FX;
+  const ownerBusy=f.state==='ko'||f.kd||f.stun>0||f.held||f.sup||f.move!=='special'||f.dead||G.phase!=='fight';
+  if(ownerBusy){ sparks(p.x,GROUND-8,FX,6); dust(p.x,GROUND,4); return true; }   // back at Raven's side at once
+  p.t++;
+  if(!p.back){
+    p.x+=p.vx;
+    if(Math.abs(p.x-p.x0)>PUP_RANGE || p.x<8 || p.x>AW-8){ p.back=true; p.vx=-p.dir*PUP_BACK_V; }
+    for(const d of (G.multi?foes(f):[f===G.f[0]?G.f[1]:G.f[0]])){
+      const i=fidx(d); if(p.hitl.includes(i) || d.dead || d.state==='ko' || untouchable(d) || dodgy(d)) continue;
+      const hb=hurt(d); if(p.x+10<hb.x0 || p.x-10>hb.x1) continue;
+      if(d.y<GROUND-PUP_JUMP) continue;   // jumped over him
+      p.hitl.push(i);
+      if(d.superArmor){ sparks(p.x,GROUND-10,FX,6); continue; }
+      applyHit(f,d,punchLike({owner:f,dmg:PUP_DMG,unblockable:true}),p.x-p.dir*10,d.x,GROUND-14);
+      G.parts.push({type:'sfx',key:'raven',name:'bite'+(p.hitl.length>1?1:0),x:d.x,y:GROUND-16,life:12,max:12,sc:0.7,alt:f.alt,main:true});
+      sparks(d.x,GROUND-16,FX,8); sfx('hit');
+    }
+    return false;
+  }
+  p.x+=p.vx;   // running home
+  if((f.x-p.x)*Math.sign(p.vx)<=8){ dust(f.x+f.dir*12,GROUND,3); return true; }
+  return false;
+}
 function voidStep(p){
   const f=p.owner, dir=p.dir, FX=f.alt?VOID_FX_ALT:VOID_FX;
   const ownerBusy=f.state==='ko'||f.kd||f.stun>0||f.held||f.sup;
@@ -2494,7 +2562,7 @@ const SLASH_LUNGE=3.2;   // Skeleton Warrior's Sword Slash lunges ~25px forward 
 // knockback and hit/block stun), never falls or gets knocked down. Damage stays the special's own.
 function punchLike(p){ const pm=p.owner.cfg.moves.punch; return {...p, kb:pm.kb, hs:pm.hs, bs:pm.bs, kd:false, launch:false}; }
 const SWORD_R=44, SWORD_DMG=9, SLASH_WAVE_T=24, SLASH_WAVE_DMG=8;   // B-Money's Purple Slash: sword reach and damage; the crescent runs ~100px
-const SKILL_PROJ={vgrasp:1,sgrasp:1,rblast:1,plate:1,mug:1,bone:1,puke:1,yap:1,slimeshot:1,fireball:1,ripple:1,wave:1,dagger:1};
+const SKILL_PROJ={pup:1,vgrasp:1,sgrasp:1,rblast:1,plate:1,mug:1,bone:1,puke:1,yap:1,slimeshot:1,fireball:1,ripple:1,wave:1,dagger:1};
 const skillOut=f=>G.proj.some(p=>p.owner===f&&SKILL_PROJ[p.type]);
 const skillOk=f=>!(f.skillCD>0)&&!skillOut(f);
 const skillWait=f=>Math.max(0,Math.min(1,(f.skillCD||0)/skillCDOf(f)));
@@ -2629,6 +2697,10 @@ function spawnSpecial(f){
     trollStomp(f);
   } else if(f.key==='orc'){   // SHOULDER CHARGE: the rush itself is in updF (ORC_CHARGE); the hit comes from moves.special's box
     sfx('whoosh'); dust(f.x-f.dir*8,GROUND,5);
+  } else if(f.key==='raven'){   // SHADOW RUSH: Shadow Pup leaves Raven's side and sprints along the floor (pupStep)
+    const k=f.cfg.drawK||1, x=f.x+f.dir*14*k;
+    G.proj.push({type:'pup',owner:f,x,y:GROUND,x0:x,vx:f.dir*PUP_V,dir:f.dir,t:0,back:false,hitl:[]});
+    dust(x,GROUND,4); sfx('whoosh');
   } else if(f.key==='forgotten'){   // VOID GRASP: the tentacles shoot out from his body (voidStep)
     const k=f.cfg.drawK||1, x=f.x+f.dir*FO_REACH0*k, y=f.y-FO_REACH_Y*k;
     G.proj.push({type:'vgrasp',owner:f,x,y,x0:x,vx:f.dir*VOID_V,dir:f.dir,t:0,held:-1,hold:0,dmg:VOID_DMG,kb:0,hs:15,bs:10});
@@ -2767,10 +2839,10 @@ function endSprint(f,o){
    everything else freezes, then it pulls back out and the attack plays. Supers can't be blocked or jumped,
    and each one does the damage of three of that fighter's specials. */
 const SUPER_COST=100, CINE=86, FERRARI_V=7.5, ORC_SUPER_V=5.2, TQ_V=4.4, OWAVE_V=4.8, OGRE_AXE_DMG=66, RUNE_WARN=40, PILLAR_T=50, HOLE_AHEAD=72, HOLE_GROW=22, HOLE_PULL=96, HOLE_R=112, HOLE_TICK=16, HOLE_DMG=4, HOLE_CAP=24, HOLE_BOOM=30, HOLE_BOOM_R=56, FIRE_WIND=26, FIRE_T=110, FIRE_TICK=10, FIRE_DMG=5, METEOR_N=6, METEOR_WARN=32, METEOR_GAP=10, METEOR_FALL=22, METEOR_SMALL=12, METEOR_BIG=36;   // Demon Lord's meteor shower   // RUNE_WARN: frames of rune warning before the Golem's pillars erupt; PILLAR_T: how long they stand   // OWAVE_V: the Axe Chop shockwave's speed; OGRE_AXE_DMG: a direct axe hit   // TQ_V: the Cave Troll's Earthquake ripple speed   // ORC_SUPER_V: the Body Slam's rush speed   // close-up length in frames (~1.4s): zoom in, hold on the power pose, snap back out
-const CINE_Z={goblin:2.5,ac:1.5,brick:1.7,becky:2.2,volt:2.4,bmoney:1.45,winston:2.6,haddie:2.4,harper:2.6,slime:3.0,imp:2.6,skeleton:1.9,orc:1.9,troll:1.8,ogre:1.45,golem:1.35,demon:1.35,dragon:1.18,forgotten:1.35}, CINE_FY={forgotten:48,dragon:50,demon:50,golem:50,ogre:46,troll:26,orc:24,skeleton:22,goblin:18,ac:30,brick:50,becky:31,volt:24,bmoney:20,winston:14,haddie:22,harper:15,slime:9,imp:20};   // close-up zoom and framing height per fighter
-const SUPER_DMG={ac:62, brick:58, becky:48, volt:62, bmoney:58, winston:56, haddie:56, harper:56, slime:56, imp:58,goblin:52,skeleton:56,orc:60,troll:58,ogre:52,golem:56,demon:36,dragon:50,forgotten:54};   // B-Money: wave 14 + uppercut 44   // 3 specials' worth, scaled to the 200 health bar
-const SUPER_NAME={forgotten:'REALITY COLLAPSE',dragon:'INFERNO BREATH',demon:'INFERNAL APOCALYPSE',golem:'RUNIC ERUPTION',ogre:'AXE CHOP',troll:'EARTHQUAKE',orc:'BODY SLAM',ac:'BLADE FURY',brick:'RACK QUAKE',becky:'BOOK STACK THROW',volt:'OVERLOAD FURY',bmoney:'FERRARI',winston:'BODY CHECK',haddie:'TRASH PILE ATTACK',harper:'ANXIETY SHAKES',slime:'SPLIT & SLAM',imp:'DEMON FIREBALL',goblin:'POISON BOMB',skeleton:'SKELETON ARMY'};
-const SUPER_POSE={ac:2,brick:2,becky:1,volt:0,bmoney:2,winston:10,haddie:2,harper:3,slime:3,imp:3,goblin:3,skeleton:3,orc:1,troll:3,ogre:2,golem:3,demon:3,dragon:3,forgotten:3};
+const CINE_Z={goblin:2.5,ac:1.5,brick:1.7,becky:2.2,volt:2.4,bmoney:1.45,winston:2.6,haddie:2.4,harper:2.6,slime:3.0,imp:2.6,skeleton:1.9,orc:1.9,troll:1.8,ogre:1.45,golem:1.35,demon:1.35,dragon:1.18,forgotten:1.35,raven:1.55}, CINE_FY={raven:28,forgotten:48,dragon:50,demon:50,golem:50,ogre:46,troll:26,orc:24,skeleton:22,goblin:18,ac:30,brick:50,becky:31,volt:24,bmoney:20,winston:14,haddie:22,harper:15,slime:9,imp:20};   // close-up zoom and framing height per fighter
+const SUPER_DMG={ac:62, brick:58, becky:48, volt:62, bmoney:58, winston:56, haddie:56, harper:56, slime:56, imp:58,goblin:52,skeleton:56,orc:60,troll:58,ogre:52,golem:56,demon:36,dragon:50,forgotten:54,raven:56};   // B-Money: wave 14 + uppercut 44   // 3 specials' worth, scaled to the 200 health bar
+const SUPER_NAME={raven:'FROM ABOVE',forgotten:'REALITY COLLAPSE',dragon:'INFERNO BREATH',demon:'INFERNAL APOCALYPSE',golem:'RUNIC ERUPTION',ogre:'AXE CHOP',troll:'EARTHQUAKE',orc:'BODY SLAM',ac:'BLADE FURY',brick:'RACK QUAKE',becky:'BOOK STACK THROW',volt:'OVERLOAD FURY',bmoney:'FERRARI',winston:'BODY CHECK',haddie:'TRASH PILE ATTACK',harper:'ANXIETY SHAKES',slime:'SPLIT & SLAM',imp:'DEMON FIREBALL',goblin:'POISON BOMB',skeleton:'SKELETON ARMY'};
+const SUPER_POSE={ac:2,brick:2,becky:1,volt:0,bmoney:2,winston:10,haddie:2,harper:3,slime:3,imp:3,goblin:3,skeleton:3,orc:1,troll:3,ogre:2,golem:3,demon:3,dragon:3,forgotten:3,raven:3};
 const BF_DASH=7, BF_DASH_T=40, BF_REACH=26, BF_GAP=9, BF_BLADE=27, BF_HITS=[12,12,12], BLADE_V=7.5, BLADE_DMG=26;   // AC's Blade Fury: 3 x 12 + the blade 26 = SUPER_DMG.ac 62
 const AC_FX=['#e6f6ff','#7fc4ff','#3b7cff'], AC_FX_ALT=['#ffe9e0','#ff9a7f','#ff4a3d'];
 const AC_RELEASE=[33.3, 48.6], BK_REL=SUPERS.becky.meta.rel;   // where the barbell / book stack leaves their hands [ahead, above feet]
@@ -2810,6 +2882,7 @@ function voltPassHit(f,o,s){
   superHit(f,o,11,{kb:0.3,hs:40});
   G.parts.push({type:'zap',x:o.x,y:o.y-26,life:12,max:12});
 }
+const RV_DMG=28, RV_DMG_MULTI=34, RV_FLY_V=9, RV_GAP=12, RV_DROP=14;   // From Above: 28+28 = SUPER_DMG.raven in 1 VS 1; ~60% of a super to each of two targets otherwise
 const WN_TAIL=[14,14,28];   // Tail Lash Rush: two lashes, then the strongest one (56 total)
 function wnTailHit(f,o,s,dmg){
   s.hitDone=true; s.hitT=6;
@@ -3160,6 +3233,75 @@ function superStep(f,o){
         if(s.k>16) s.fr=0;
         if(s.k>=30){ superLanded(f); return endSuper(f,o); }
       }
+      return;
+    }
+    case 'raven': {   // FROM ABOVE (Nov 28 2026, Alex's spec "The Flying Pup"; the card names it From Above): both crouch and charge,
+      // purple/blue energy builds, they strike a power pose (close-up), launch straight up off the screen, then dive like
+      // torpedoes at their targets: Raven (fist first, purple trail) and Shadow Pup (paws first, in his energy). 1 VS 1: both hit
+      // the opponent one after the other (RV_DMG each, the second knocks down). Teams/free-for-all: Raven takes the closest living
+      // opponent, the pup the second closest (RV_DMG_MULTI each, knockdown; both go for the one foe if there's only one). Targets
+      // are picked at launch (s.fl[].ti) and followed wherever they go, any height (supers can't be jumped). A flyer whose target
+      // is gone (knocked out, out of lives) explodes where it last saw them. Then they drop back down where they started.
+      // Super frames: 0-1 crouch, 2 charging, 3 power pose (close-up), 4-5 launching. While apart, their body is hidden (s.fr=-1)
+      // and drawSuperExtras draws them from s.mode / s.fl.
+      const FX=f.alt?PUP_FX_ALT:PUP_FX;
+      if(t<=CINE){
+        s.fr=t<10?0:t<22?1:t<34?2:3;
+        if(t>=12 && t%2===0) part(f.x+(rnd()-0.5)*34,GROUND-rnd()*46,(rnd()-0.5)*0.3,-1.2,14,FX[(t>>1)%3],rnd()<0.4?2:1,-0.03);
+        break;
+      }
+      if(u===1){
+        s.x0=f.x; s.mode='rise'; s.rise=0; s.k=0; sfx('whoosh'); dust(f.x,GROUND,8);
+        const vs=(G.multi?foes(f):[o]).filter(e=>!e.dead && !e.out && e.hp>0).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x));
+        const one=vs.length<2, tR=vs[0], tP=one?vs[0]:vs[1];
+        const fl=(who,e,x,wait,dmg,last)=>({who,ti:e?fidx(e):-1,x,y:-40,vx:0,vy:0,wait,dmg,last,on:false,hit:false,gone:!e,n:0,lx:e?e.x:x,ly:GROUND-24});
+        s.fl=[fl('r',tR,f.x-f.dir*8,0,one?RV_DMG:RV_DMG_MULTI,!one), fl('p',tP,f.x+f.dir*10,one?RV_GAP:5,one?RV_DMG:RV_DMG_MULTI,true)];
+      }
+      s.fr=-1;
+      if(s.mode==='rise'){   // together, straight up and off the top of the screen
+        s.k++; s.rise=s.k*s.k*0.9; s.rf=s.k<6?4:5;
+        if(s.k%2===0) part(f.x+(rnd()-0.5)*16,GROUND-s.rise+10,(rnd()-0.5)*0.4,1.2,12,FX[s.k%3],2,0);
+        if(GROUND-s.rise<-90){ s.mode='fly'; s.k=0; }
+        return;
+      }
+      if(s.mode==='fly'){
+        s.k++;
+        for(const q of s.fl){
+          if(q.gone || s.k<q.wait) continue;
+          q.on=true; q.n++;
+          const e=G.f[q.ti], live=e && !e.dead && !e.out && e.state!=='ko' && e.hp>0;
+          if(live){ q.lx=e.x; q.ly=e.y-e.cfg.h*0.5; }
+          if(!q.hit){   // dive at the target, speeding up
+            const dx=q.lx-q.x, dy=q.ly-q.y, dist=Math.hypot(dx,dy)||1, v=Math.min(RV_FLY_V,4+q.n*0.5);
+            q.vx=dx/dist*v; q.vy=dy/dist*v; q.x+=q.vx; q.y+=q.vy;
+            if(q.n%2===0) part(q.x-q.vx*2,q.y-q.vy*2,-q.vx*0.15,-q.vy*0.15,12,q.who==='r'?FX[q.n%2]:(f.alt?'#ffc23d':'#5aa8ff'),2,0);
+            if(dist<=v+4 || q.n>90){   // impact
+              q.hit=true; q.k=0;
+              const keep=f.meter;
+              if(live && !untouchable(e)){
+                applyHit(f,e,{dmg:q.dmg,kb:q.last?3:0.6,hs:q.last?46:36,bs:0,unblockable:true,noScale:true,launch:q.last},q.x-Math.sign(q.vx||f.dir)*10,e.x,e.y-24);
+                if(q.last && e.hp>0) knockDown(e,Math.sign(q.vx)||f.dir,3.2,-5.2);
+                sfx('superhit'); G.hitstop=Math.max(G.hitstop,5);
+              } else sfx('heavy');
+              f.meter=keep;
+              G.parts.push({type:'sfx',key:'raven',name:q.last?'boom2':'boom1',x:q.x,y:q.y,life:18,max:18,sc:(CH.raven.drawK||1)*(q.last?1:0.85),alt:f.alt});
+              sparks(q.x,q.y,FX,16);
+              q.vx=-Math.sign(q.vx||f.dir)*1.5; q.vy=-6;
+            }
+          } else {   // bounce up and away, off the top
+            q.k++; q.x+=q.vx; q.y+=q.vy; q.vy-=0.35;
+            if(q.y<-90 || q.k>60) q.gone=true;
+          }
+        }
+        if(s.fl.every(q=>q.gone) || s.k>200){ s.mode='drop'; s.k=0; }
+        return;
+      }
+      // back together: they drop down where they started and land in their stance
+      s.k++;
+      if(s.k<=RV_DROP){ s.dy=GROUND-(RV_DROP-s.k)*(RV_DROP-s.k)*0.55; return; }
+      if(s.k===RV_DROP+1){ f.x=s.x0; s.mode=null; dust(f.x,GROUND,8); sparks(f.x,f.y-20,FX,10); sfx('heavy'); superLanded(f); }
+      s.fr=8;
+      if(s.k>=RV_DROP+18) return endSuper(f,o);
       return;
     }
     case 'winston': {   // TAIL LASH RUSH: three high-speed passes through the opponent, a tail whip on each
@@ -3673,6 +3815,19 @@ function drawHeldFx(f){   // Winston holds the bone in his mouth while winding u
 }
 function drawSuperExtras(f){   // drawn behind the fighter: Volt's and Winston's afterimages, Slime's two halves
   const s=f.sup; if(!s) return;
+  if(f.key==='raven' && s.fr===-1 && s.mode){   // From Above: together rising / dropping, or apart flying at their targets
+    const k=CH.raven.drawK||1;
+    if(s.mode==='rise'){ drawSup('raven',f.alt,String(s.rf||4),f.x,GROUND-s.rise,f.dir,k); return; }
+    if(s.mode==='drop'){ const J=RVS.spr.jump4; if(J&&rvReady){ const [sx,sy,w,h,ax,ay]=J; ctx.save(); ctx.translate(f.x,s.dy); if(f.dir<0) ctx.scale(-1,1); ctx.scale(k,k);
+        ctx.drawImage(sheetImg('raven',f.alt),sx,sy,w,h,-ax/2,-ay/2,w/2,h/2); ctx.restore(); } return; }
+    for(const q of s.fl||[]){
+      if(!q.on || q.gone) continue;
+      const d=Math.sign(q.vx)||f.dir, a=Math.atan2(q.vy,Math.abs(q.vx)||0.001);
+      if(q.who==='r') drawSup('raven',f.alt,'rfly',q.x,q.y,d,k,1,a+Math.PI/2);   // fist first (his drawing points up)
+      else drawSup('raven',f.alt,'tpup'+((q.n>>2)%3),q.x,q.y,d,k,1,a);
+    }
+    return;
+  }
   if(f.key==='bmoney' && s.fr===-1 && s.rx!=null){ drawSup('bmoney',f.alt,String(s.rf||3),s.rx,GROUND,f.dir,1); return; }   // Ferrari and B-Money galloping
   if(f.key==='slime' && s.fr===-1){
     const L=s.ax<=s.bx;   // the left half faces right, the right half faces left (unless both are leaping the same way)
@@ -3750,7 +3905,7 @@ function drawCineBanner(){
 // Each hit after the 2nd in a combo does less: 100%, 100%, 85%, 70%, 55%, then 50% floor. Supers aren't scaled.
 const comboScale=n=>Math.max(0.5,1-0.15*Math.max(0,n-1));
 const KD_LIE=46, KD_UP=28, WAKE_INV=14;   // frames lying down, getting up, and invincible after standing
-const THROW_POWER={ac:3,brick:5,becky:3,volt:3,bmoney:3,winston:2,haddie:2,harper:2,slime:2,imp:3,goblin:2,skeleton:3,orc:5,troll:5,ogre:5,golem:5,demon:5,dragon:5,forgotten:5};   // matches the Power stat on the fighter cards
+const THROW_POWER={ac:3,brick:5,becky:3,volt:3,bmoney:3,winston:2,haddie:2,harper:2,slime:2,imp:3,goblin:2,skeleton:3,orc:5,troll:5,ogre:5,golem:5,demon:5,dragon:5,forgotten:5,raven:3};   // matches the Power stat on the fighter cards
 const untouchable=d=>d.kd||d.inv>0||d.held||d.thr;
 /* ---------------- Team fights & free-for-all (2-4 fighters) ----------------
    G.multi is on for 2v2 and free-for-all. Every fighter has a team (in free-for-all each is its own team);
@@ -3894,6 +4049,7 @@ function updF(f,o){
     const m=c.moves[f.move]; f.mf++;
     if(f.move==='special' && f.mf===m.st) spawnSpecial(f);
     if(f.key==='demon' && f.move==='special' && f.mf>m.st+1 && graspOut(f)) f.mf=m.st+1;
+    if(f.key==='raven' && f.move==='special' && f.mf>m.st+1 && G.proj.some(p=>p.type==='pup'&&p.owner===f)) f.mf=m.st+1;   // points until the pup is back
     if(f.key==='forgotten' && f.move==='special' && f.mf>m.st+1 && G.proj.some(p=>p.type==='vgrasp'&&p.owner===f)) f.mf=m.st+1;   // holds the reach while the tentacles are out
     if(f.key==='dragon' && f.move==='special' && f.mhit && f.bumpId!==f.moveId){   // TAIL SWEEP connects: impact burst, the victim hops back on their feet
       f.bumpId=f.moveId; sfx('heavy');
@@ -4038,7 +4194,7 @@ function aiInput(f,o){
   if(f.meter>=SUPER_COST && f.onGround && !f.move && !G.cine && !o.sup && !o.superArmor && arnd()<0.035*D.aggr){ inp.super=true; return inp; }
   if(a.cool>0){ a.cool--; return inp; }
   a.cool=D.react+((arnd()*D.react)|0);
-  if(skillOk(f) && (f.key==='ac'?d>14&&d<54:f.key==='skeleton'?d>40&&d<80:f.key==='orc'?d>30&&d<72:f.key==='troll'?d<44:f.key==='ogre'?d>28&&d<64:f.key==='golem'?d>40&&d<110:f.key==='demon'?d>50&&d<120:f.key==='dragon'?d>18&&d<72:f.key==='forgotten'?d>40&&d<100:d>70) && arnd()<0.4*D.aggr){ inp.special=true; return inp; }   // the Skeleton lunges in with his sword from just out of reach
+  if(skillOk(f) && (f.key==='ac'?d>14&&d<54:f.key==='skeleton'?d>40&&d<80:f.key==='orc'?d>30&&d<72:f.key==='troll'?d<44:f.key==='ogre'?d>28&&d<64:f.key==='golem'?d>40&&d<110:f.key==='demon'?d>50&&d<120:f.key==='dragon'?d>18&&d<72:f.key==='forgotten'?d>40&&d<100:f.key==='raven'?d>30&&d<160&&o.onGround:d>70) && arnd()<0.4*D.aggr){ inp.special=true; return inp; }   // the Skeleton lunges in with his sword from just out of reach
   // AC escapes a corner by jumping over the opponent
   const cornered=(f.x<44&&dx>0)||(f.x>AW-44&&dx<0);
   if(f.key==='ac' && cornered && d<46 && f.onGround && arnd()<0.55*D.aggr){ inp.up=true; inp[tw]=true; return inp; }
@@ -4082,6 +4238,7 @@ function updProj(){
     if(p.sup){ if(superProj(p)){ G.proj.splice(i,1); superArmorCheck(p.owner); } continue; }
     if(p.type==='sgrasp'){ if(graspStep(p)) G.proj.splice(i,1); continue; }
     if(p.type==='vgrasp'){ if(voidStep(p)) G.proj.splice(i,1); continue; }
+    if(p.type==='pup'){ if(pupStep(p)) G.proj.splice(i,1); continue; }
     p.x+=p.vx; p.t++;
     if(p.type==='rblast' && Math.abs(p.x-p.x0)>RBLAST_RANGE){   // the rune bolt fades out at its range
       sparks(p.x,p.y,p.owner.alt?RUNE_FX_ALT:RUNE_FX,5); G.proj.splice(i,1); continue;
@@ -4235,8 +4392,20 @@ function stepMulti(){
 /* ---------------- Render ---------------- */
 const SHAKE_SCALE=0.33;   // screen shake strength (1 = original)
 function P(x,y,w,h,col){ ctx.fillStyle=col; ctx.fillRect(Math.round(x),Math.round(y),w,h); }
+// A fighter's name shrunk to fit maxW (Alex, Nov 28 2026: Raven Boy & Shadow Pup's full name, smaller); when even 5 px is too
+// wide (the 4-player bars) it falls back to the short name (cfg.short). Returns [text, size].
+function fitName(c,maxW,size=8){
+  for(const n of [c.name,c.short||c.name]){
+    for(let z=size;z>=(n===c.name&&c.short?5:4);z--){ ctx.font=`${z}px ${FONT}`; if(ctx.measureText(n).width<=maxW) return [n,z]; }
+  }
+  return [c.short||c.name,4];
+}
 function txt(s,x,y,size,col,align='center'){
-  ctx.font=`${size}px ${FONT}`; ctx.textAlign=align; ctx.textBaseline='top';
+  ctx.font=`${size}px ${FONT}`;
+  if(align==='center' && size>=8 && ctx.measureText(s).width>W-12){   // long banners ("RAVEN BOY & SHADOW PUP WINS") shrink to fit the screen
+    while(size>6 && ctx.measureText(s).width>W-12){ size--; ctx.font=`${size}px ${FONT}`; }
+  }
+  ctx.textAlign=align; ctx.textBaseline='top';
   const o=size>=16?2:1; ctx.fillStyle=OUT;
   for(let dx=-o;dx<=o;dx+=o) for(let dy=-o;dy<=o;dy+=o) if(dx||dy) ctx.fillText(s,x+dx,y+dy);
   if(size>=16){ ctx.fillText(s,x+o+1,y+o+1); }
@@ -4266,6 +4435,15 @@ function drawProj(p){
     const [sx,sy,w,h,ax,ay]=GBS.spr['dagger'+((p.t>>2)%3)], dir=Math.sign(p.vx)||1;
     ctx.save(); ctx.translate(Math.round(p.x*2)/2,Math.round(p.y*2)/2); if(dir<0) ctx.scale(-1,1);
     ctx.drawImage(sheetImg('goblin',p.owner.alt),sx,sy,w,h,-ax/2,-ay/2,w/2,h/2); ctx.restore();
+  }
+  if(p.type==='pup'){   // Shadow Pup sprinting (his trail is in the drawing), turned around on the way home
+    const S=RVS.spr['pup'+((p.t>>2)%3)]; if(!S||!rvReady) return;
+    const [sx,sy,w,h,ax,ay]=S, d=Math.sign(p.vx)||p.dir;
+    const k=CH.raven.drawK||1;
+    ctx.save(); ctx.translate(Math.round(p.x),GROUND+1); if(d<0) ctx.scale(-1,1); ctx.scale(k,k);
+    ctx.drawImage(sheetImg('raven',p.owner.alt),sx,sy,w,h,-ax/2,-ay/2,w/2,h/2); ctx.restore();
+    if(p.t%2===0) part(p.x-d*18,GROUND-6-rnd()*10,-d*0.6,-0.2,10,(p.owner.alt?PUP_FX_ALT:PUP_FX)[(p.t>>1)%3],1,0);
+    return;
   }
   if(p.type==='vgrasp' && foReady){   // two tentacles from his body to the tips (the tips glow), wrapped around a held opponent
     const f=p.owner, k=f.cfg.drawK||1, dir=p.dir, hx=f.x+dir*FO_REACH0*k*0.6, hy=f.y-FO_REACH_Y*k-FO_HOVER;
@@ -4435,12 +4613,12 @@ function hud(){
     P(C-14,3,28,17,OUT); P(C-13,4,26,15,'#2a2238');
     txt(String(G.timer).padStart(2,'0'),C,8,8,G.timer<=10&&(G.t>>4)%2?'#ff6a1f':'#f4ecd8');
   }
-  ctx.font=`8px ${FONT}`;
-  txt(a.cfg.name,6,19,8,'#ffffff','left');
-  txt(a.tag||(a.cpu?'CPU':'YOU'),6+ctx.measureText(a.cfg.name).width+6,19,8,(a.tag?a.tag==='YOU':!a.cpu)?'#ffd23f':'#a99fbf','left');
-  txt(b.cfg.name,W-6,19,8,'#ffffff','right');
-  ctx.font=`8px ${FONT}`;
-  txt(b.tag||(b.cpu?'CPU':'YOU'),W-6-ctx.measureText(b.cfg.name).width-6,19,8,(b.tag?b.tag==='YOU':!b.cpu)?'#ffd23f':'#a99fbf','right');
+  const nmW=W/2-36-30;   // room for a name between the edge and the timer, after its YOU/CPU tag
+  const [an,az]=fitName(a.cfg,nmW), [bn,bz]=fitName(b.cfg,nmW);
+  txt(an,6,19+(8-az),az,'#ffffff','left'); ctx.font=`${az}px ${FONT}`; const aw=ctx.measureText(an).width;
+  txt(a.tag||(a.cpu?'CPU':'YOU'),6+aw+6,19,8,(a.tag?a.tag==='YOU':!a.cpu)?'#ffd23f':'#a99fbf','left');
+  txt(bn,W-6,19+(8-bz),bz,'#ffffff','right'); ctx.font=`${bz}px ${FONT}`; const bw=ctx.measureText(bn).width;
+  txt(b.tag||(b.cpu?'CPU':'YOU'),W-6-bw-6,19,8,(b.tag?b.tag==='YOU':!b.cpu)?'#ffd23f':'#a99fbf','right');
   meterBar(a,6,31,true); meterBar(b,W-66,31,false);
   for(let i=0;i<(mostWins()?0:winsNeeded());i++){
     P(134-i*8,18,6,6,OUT); P(135-i*8,19,4,4,a.wins>i?'#ffd23f':'#3a3050');
@@ -4491,7 +4669,8 @@ function hudMulti(){
     if(im&&im.complete!==false&&(im.naturalWidth||im.width)){ ctx.imageSmoothingEnabled=true; ctx.save(); if(done) ctx.globalAlpha=0.35; ctx.drawImage(im,x+2,6,16,16); ctx.restore(); ctx.imageSmoothingEnabled=false; }
     ctx.strokeStyle=col; ctx.lineWidth=1; ctx.strokeRect(x+2.5,6.5,15,15);
     ctx.font=`8px ${FONT}`; const tw=ctx.measureText(tagTxt(f)).width;
-    ctx.save(); ctx.beginPath(); ctx.rect(x+20,5,w-24-tw,10); ctx.clip(); txt(f.cfg.name,x+21,6,8,done?'#6d6390':'#ffffff','left'); ctx.restore();
+    const [fn,fz]=fitName(f.cfg,w-25-tw);
+    ctx.save(); ctx.beginPath(); ctx.rect(x+20,5,w-24-tw,10); ctx.clip(); txt(fn,x+21,6+(8-fz),fz,done?'#6d6390':'#ffffff','left'); ctx.restore();
     txt(tagTxt(f),x+w-2,6,8,tagTxt(f)==='YOU'?'#ffd23f':col,'right');
     // health
     const bw=w-22, hw=done?0:Math.round(bw*f.hp/MAXHP), lw=done?0:Math.round(bw*f.shp/MAXHP);
@@ -4647,7 +4826,7 @@ function drawVSMulti(){   // 2v2 / free-for-all intro: every fighter's card in a
 const VS_LEN=156, VS_SLAM=26;
 const PORT={}; for(const [k,src] of Object.entries(window.PORTRAITS)){ const im=new Image(); im.src=src; PORT[k]=im; }
 const CARD={}; for(const [k,src] of Object.entries(window.CARDS)){ const im=new Image(); im.src=src; CARD[k]=im; }
-const SPECIAL_NAME={ac:'SWORD SLASH',brick:'QUAKE SLAM',becky:'COFFEE MUG TOSS',volt:'HYPER SPRINT',bmoney:'PURPLE SLASH',winston:'BONE THROW',haddie:'PROJECTILE PUKE',harper:'YAP',slime:'SLIME SHOT',imp:'FIREBALL',goblin:'DAGGER TOSS',skeleton:'SWORD SLASH',orc:'SHOULDER CHARGE',troll:'STOMP',ogre:'SHOULDER HIT',golem:'RUNIC BLAST',demon:'SOUL GRASP',dragon:'TAIL SWEEP',forgotten:'VOID GRASP'};
+const SPECIAL_NAME={ac:'SWORD SLASH',brick:'QUAKE SLAM',becky:'COFFEE MUG TOSS',volt:'HYPER SPRINT',bmoney:'PURPLE SLASH',winston:'BONE THROW',haddie:'PROJECTILE PUKE',harper:'YAP',slime:'SLIME SHOT',imp:'FIREBALL',goblin:'DAGGER TOSS',skeleton:'SWORD SLASH',orc:'SHOULDER CHARGE',troll:'STOMP',ogre:'SHOULDER HIT',golem:'RUNIC BLAST',demon:'SOUL GRASP',dragon:'TAIL SWEEP',forgotten:'VOID GRASP',raven:'SHADOW RUSH'};
 function vsSkip(){ if(G.mode==='play' && G.phase==='vs' && !NET.active && G.pt<VS_LEN-14) G.pt=VS_LEN-14; }
 function drawVS(){
   const t=G.pt, [a,b]=G.f, C=W/2, PS=112, top=16;
@@ -4684,7 +4863,7 @@ function drawVS(){
 }
 
 /* ---------------- Fighter select: portraits, hero panel, pick badges ---------------- */
-const FC={ac:'#3b7cff',brick:'#e0402a',becky:'#4cc93a',volt:'#ffd400',bmoney:'#a24dff',winston:'#3fa9ff',haddie:'#ff3b3b',harper:'#ff2fa0',slime:'#7ee01f',imp:'#ff5a1f',goblin:'#9bd12a',skeleton:'#3fd0ff',orc:'#e0402a',troll:'#3fd04a',ogre:'#ff7a1f',golem:'#b05cff',demon:'#ff3b3b',dragon:'#ff8a1f',forgotten:'#b05cff'};
+const FC={ac:'#3b7cff',brick:'#e0402a',becky:'#4cc93a',volt:'#ffd400',bmoney:'#a24dff',winston:'#3fa9ff',haddie:'#ff3b3b',harper:'#ff2fa0',slime:'#7ee01f',imp:'#ff5a1f',goblin:'#9bd12a',skeleton:'#3fd0ff',orc:'#e0402a',troll:'#3fd04a',ogre:'#ff7a1f',golem:'#b05cff',demon:'#ff3b3b',dragon:'#ff8a1f',forgotten:'#b05cff',raven:'#9b3dff'};
 document.querySelectorAll('.pick .tport').forEach(im=>{ im.src=window.CARDS[im.dataset.port]; });
 // Fighter pages (Family, Monsters): arrows or a sideways swipe flip between them
 const PAGES=[...document.querySelectorAll('#pagerTrack .picks')]; let fsPage=0;
@@ -4724,7 +4903,8 @@ const STATS={
   golem:   {power:7, speed:3, defense:9, range:8},
   demon:   {power:9, speed:7, defense:5, range:7},
   dragon:  {power:9, speed:6, defense:6, range:10},
-  forgotten:{power:8, speed:4, defense:7, range:10}
+  forgotten:{power:8, speed:4, defense:7, range:10},
+  raven:{power:7, speed:9, defense:5, range:8}
 };
 function statStars(k){
   const r=STATS[k]||{}; let h='<span class="stats">';
@@ -4805,7 +4985,7 @@ document.getElementById('fsBack').addEventListener('click',()=>{ sfx('select'); 
 function leaveLobbyScreen(){ lastLobby=null; howOv.hidden=true; menuEl.hidden=true; menuEl.classList.remove('online'); show('room',false); show('roomCode',false); setRoomControls(); mainMenu.hidden=false; mmTop.hidden=true; mmArc.hidden=false; }
 // ---- 1v1 / 2v2 / free-for-all
 const fmodeSel=document.getElementById('fmodeSel'), cpuMulti=document.getElementById('cpuMulti');
-const NAMES={ac:'AC',brick:'Brick',becky:'Becky',volt:'Volt',bmoney:'B-Money',winston:'Winston',haddie:'Haddie',harper:'Harper',slime:'Slime',imp:'Imp',goblin:'Goblin',skeleton:'Skeleton Warrior',orc:'Orc Brute',troll:'Cave Troll',ogre:'Iron Ogre',golem:'Runic Golem',demon:'Demon Lord',dragon:'Ancient Dragon',forgotten:'The Forgotten One'};
+const NAMES={ac:'AC',brick:'Brick',becky:'Becky',volt:'Volt',bmoney:'B-Money',winston:'Winston',haddie:'Haddie',harper:'Harper',slime:'Slime',imp:'Imp',goblin:'Goblin',skeleton:'Skeleton Warrior',orc:'Orc Brute',troll:'Cave Troll',ogre:'Iron Ogre',golem:'Runic Golem',demon:'Demon Lord',dragon:'Ancient Dragon',forgotten:'The Forgotten One',raven:'Raven Boy & Shadow Pup'};
 function renderCpuSlots(){
   const fm=G.fmode, multi=fm!=='1v1', online=appMode==='online';
   document.getElementById('cpuPick').hidden=multi; cpuMulti.hidden=!multi;
@@ -4970,7 +5150,7 @@ function showResultMulti(){
 const KEYBITS=['left','right','up','down','punch','kick','special','block','super'];
 const enc=o=>KEYBITS.reduce((b,k,i)=>b|(o[k]?1<<i:0),0);
 const dec=b=>{ const o={}; KEYBITS.forEach((k,i)=>o[k]=!!(b&(1<<i))); return o; };
-const HASH_EVERY=30, KEEP=900, NET_V=39;
+const HASH_EVERY=30, KEEP=900, NET_V=40;   // 40: Raven Boy & Shadow Pup (Nov 28 2026)
 function sendTo(c,m){ try{ c&&c.send(m); }catch(e){} }
 function netSend(m){ if(NET.role==='host') NET.conns.forEach(x=>sendTo(x.c,m)); else sendTo(NET.conn,m); }
 // Button presses travel on a second, "fast" connection that doesn't make messages wait in line behind a late
