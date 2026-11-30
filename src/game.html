@@ -655,7 +655,7 @@ const ctx = cv.getContext('2d');
 // High-detail test (Nov 29 2026): the fight is drawn at RES canvas pixels per game pixel (the live game uses 2).
 // Sheets cut in high detail (tools/sprites/hd.py) carry "hd": their frame rects are stored at the usual 2x scale and
 // multiplied back here, and drawn smoothed, so every existing drawing call works unchanged.
-const RES = 4;
+let RES = 4;   // set by fit(): canvas pixels per game pixel, matched to the phone's real screen pixels (2..6)
 { const DI=CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.drawImage=function(im,a,b,c,d,e,f,g,h){
     const k=im&&im._k;
@@ -1477,7 +1477,7 @@ function stdFrame(f){   // fighters drawn with Alex's sprite-sheet prompt (art/s
     case 'block': return f.bstun>0?'block1':'block0';
     case 'hit': return 'hit'+Math.min(2,Math.floor(t/5));
     case 'ko': if(!f.onGround) return t<8?'down0':'down1'; return f.landT<6?'down2':'down3';
-    case 'win': if(f.key==='ogre'||f.key==='golem'||f.key==='demon'||f.key==='dragon'||f.key==='forgotten') return t<10?'win0':t<22?'win1':'win2';   // Iron Ogre: pulls the axe, raises it and holds it overhead
+    case 'win': if(f.key==='ac'||f.key==='ogre'||f.key==='golem'||f.key==='demon'||f.key==='dragon'||f.key==='forgotten') return t<10?'win0':t<22?'win1':'win2';   // Iron Ogre: pulls the axe, raises it and holds it overhead
       if(f.key==='raven') return t<8?'win0':t<18?'win1':t<28?'win2':'win3';   // fist pump, then both arms up (the pup howls)
       return t<10?'win0':'win'+(1+Math.floor(t/12)%2);
     case 'attack': {
@@ -5805,6 +5805,8 @@ function fit(){
     if(wChanged){ buildScene(); buildGym(); if(G.f) G.f.forEach(f=>{ f.x=Math.max(12,Math.min(AW-12,f.x)); }); }
   }
   const sc=Math.min(r.width/VW,r.height/HV);
+  const res=Math.max(2,Math.min(6,Math.ceil(sc*(window.devicePixelRatio||1)-0.15)));   // HD test: one canvas pixel per screen pixel
+  if(res!==RES){ RES=res; cv.width=VW*RES; cv.height=HV*RES; ctx.imageSmoothingEnabled=false; }
   cv.style.width=(VW*sc)+'px'; cv.style.height=(HV*sc)+'px';
 }
 addEventListener('resize',fit); new ResizeObserver(fit).observe(wrap); fit();
