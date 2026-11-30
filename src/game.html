@@ -24,7 +24,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 #app{position:fixed;inset:0;background:var(--night);touch-action:none}
 #stageWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#game{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#game{display:block;image-rendering:auto}
 
 #controls{position:absolute;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));
   bottom:max(8px,env(safe-area-inset-bottom,0px));display:flex;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none}
@@ -652,6 +652,18 @@ const FONT = '"Press Start 2P", ui-monospace, monospace';
 const OUT = '#120e14';
 const cv = document.getElementById('game');
 const ctx = cv.getContext('2d');
+// High-detail test (Nov 29 2026): the fight is drawn at RES canvas pixels per game pixel (the live game uses 2).
+// Sheets cut in high detail (tools/sprites/hd.py) carry "hd": their frame rects are stored at the usual 2x scale and
+// multiplied back here, and drawn smoothed, so every existing drawing call works unchanged.
+const RES = 4;
+{ const DI=CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage=function(im,a,b,c,d,e,f,g,h){
+    const k=im&&im._k;
+    if(!k||arguments.length!==9) return DI.apply(this,arguments);
+    const sm=this.imageSmoothingEnabled, q=this.imageSmoothingQuality;
+    this.imageSmoothingEnabled=true; this.imageSmoothingQuality='high';
+    DI.call(this,im,a*k,b*k,c*k,d*k,e,f,g,h);
+    this.imageSmoothingEnabled=sm; this.imageSmoothingQuality=q; }; }
 ctx.imageSmoothingEnabled = false;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const rnd = Math.random;
@@ -1259,7 +1271,7 @@ const BK_HAND=BKS.hand;   // [ahead, above feet] in sheet-half px (times her dra
 const ALT={};
 function makeAlt(key,img,test,shift,boost=1,store=ALT){
   try{
-    const c=mk(img.naturalWidth,img.naturalHeight), g=c.getContext('2d'); g.drawImage(img,0,0);
+    const c=mk(img.naturalWidth,img.naturalHeight), g=c.getContext('2d'); g.drawImage(img,0,0); c._k=img._k;
     const id=g.getImageData(0,0,c.width,c.height), px=id.data;
     for(let i=0;i<px.length;i+=4){
       if(!px[i+3]) continue;
@@ -1321,7 +1333,7 @@ function bkFrame(f){
 const SUPERS=window.SUPERS, SUPIMG={}, ALT_S={}, supReady={};
 const ALT_RULES={reaper:[(h,s)=>h>=262&&h<=330&&s>0.3,70,1],raven:[(h,s)=>h>=262&&h<=320&&s>0.3,120,1],forgotten:[(h,s)=>h>=265&&h<=330&&s>0.35,120,1],dragon:[(h,s)=>h>=12&&h<=50&&s>0.5,190,1],demon:[(h,s)=>(h>=330||h<=25)&&s>0.45,200,1],golem:[(h,s)=>h>=265&&h<=320&&s>0.4,150,1],ogre:[(h,s)=>h>=18&&h<=42&&s>0.62,200,1],troll:[(h,s)=>h>=12&&h<=45&&s>0.5,250,1],orc:[(h,s)=>(h>=340||h<=20)&&s>0.4,210,1],skeleton:[(h,s)=>h>=265&&h<=350&&s>0.2,180,1],goblin:[(h,s)=>h>=45&&h<=82&&s>0.35,170,1],ac:[(h,s)=>h>=190&&h<=255&&s>0.3,150,1],brick:[(h,s)=>(h>=345||h<=22)&&s>0.5,205,1],
   becky:[(h,s)=>h>=70&&h<=170&&s>0.22,232,1.45],volt:[(h,s)=>h>=38&&h<=70&&s>0.4,150,1],bmoney:[(h,s)=>h>=255&&h<=315&&s>0.3,240,1],winston:[(h,s)=>h>=185&&h<=240&&s>0.3,178,1],haddie:[(h,s)=>(h>=340||h<=15)&&s>0.45,205,1],harper:[(h,s)=>h>=295&&h<=345&&s>0.4,170,1],imp:[(h,s)=>(h<=16||h>=340)&&s>0.45,210,1],slime:[(h,s)=>h>=55&&h<=140&&s>0.3,180,1]};
-for(const k of Object.keys(SUPERS)){ const im=new Image(); SUPIMG[k]=im;
+for(const k of Object.keys(SUPERS)){ const im=new Image(); SUPIMG[k]=im; if(SUPERS[k].hd) im._k=SUPERS[k].hd;
   im.onload=()=>{ supReady[k]=true; const r=ALT_RULES[k]; if(r) makeAlt(k,im,r[0],r[1],r[2],ALT_S); }; im.src=SUPERS[k].src; }
 const supImg=(k,alt)=>alt>=2?(PALS_S[alt]&&PALS_S[alt][k]||SUPIMG[k]):((alt&&ALT_S[k])||SUPIMG[k]);
 function drawSup(key,alt,name,x,y,dir,sc=1,alpha=1,rot=0){
@@ -1626,6 +1638,7 @@ const SHEETS={ac:{S:()=>ACS,img:()=>ACIMG,frame:stdFrame,ready:()=>acReady},   /
   forgotten:{S:()=>FOS,img:()=>FOIMG,frame:stdFrame,ready:()=>foReady},
   raven:{S:()=>RVS,img:()=>RVIMG,frame:stdFrame,ready:()=>rvReady},
   reaper:{S:()=>RPS,img:()=>RPIMG,frame:stdFrame,ready:()=>rpReady}};
+for(const k in SHEETS){ const S=SHEETS[k].S(); if(S&&S.hd) SHEETS[k].img()._k=S.hd; }   // high-detail sheets (see RES)
 // Free-for-all can have up to four of the same fighter: color sets 2 and 3 rotate the accent hue further
 const PAL_SHIFT={reaper:[190,250],ac:[263,183],brick:[116,276],becky:[165,290],volt:[301,226],bmoney:[75,120],winston:[273,73],haddie:[120,280],harper:[60,240],slime:[120,240],imp:[120,270],goblin:[200,290],skeleton:[60,150],orc:[120,240],troll:[120,240],ogre:[120,240],golem:[120,240],demon:[120,240],dragon:[120,240],forgotten:[120,240],raven:[60,180]};
 const PAL_COL={reaper:['#3ddc5a','#3fd0ff'],ac:['#3ddc5a','#ffc23d'],brick:['#3ddc5a','#b05cff'],becky:['#b05cff','#ffc23d'],volt:['#ff4a3d','#b05cff'],bmoney:['#ff4a3d','#ffc23d'],winston:['#3ddc5a','#c05cff'],haddie:['#3ddc5a','#ffc23d'],harper:['#ffc23d','#b05cff'],slime:['#3b9dff','#ff3b8a'],imp:['#3ddc5a','#b05cff'],goblin:['#b05cff','#ff3b6b'],skeleton:['#ffc23d','#ff3b6b'],orc:['#3b9dff','#b05cff'],troll:['#3b9dff','#ff3b6b'],ogre:['#3ddc5a','#b05cff'],golem:['#3b9dff','#ffc23d'],demon:['#3ddc5a','#ffc23d'],dragon:['#3ddc5a','#b05cff'],forgotten:['#3ddc5a','#ffc23d'],raven:['#ff3b6b','#3ddc5a']};
@@ -4848,7 +4861,7 @@ function banners(){
 // Floor strip under the picture (a dimmed mirror of the picture's bottom rows) and the side frame
 function drawFrame(){
   ctx.setTransform(1,0,0,1,0,0); ctx.imageSmoothingEnabled=false;
-  const x0=MX*2, aw=W*2, y=H*2, sh=STRIP*2;
+  const x0=MX*RES, aw=W*RES, y=H*RES, sh=STRIP*RES;
   if(sh>0){ ctx.save(); ctx.translate(0,y*2); ctx.scale(1,-1); ctx.drawImage(cv,x0,y-sh,aw,sh,x0,y,aw,sh); ctx.restore();
   const g=ctx.createLinearGradient(0,y,0,y+sh); g.addColorStop(0,'rgba(10,8,16,.45)'); g.addColorStop(1,'rgba(10,8,16,.9)');
   ctx.fillStyle=g; ctx.fillRect(x0,y,aw,sh);
@@ -4857,7 +4870,7 @@ function drawFrame(){
   ctx.fillStyle='rgba(255,255,255,.07)'; ctx.fillRect(x0-2,0,2,cv.height); ctx.fillRect(x0+aw,0,2,cv.height);
 }
 function render(){
-  ctx.setTransform(2,0,0,2,2*MX,0); ctx.imageSmoothingEnabled=false;
+  ctx.setTransform(RES,0,0,RES,RES*MX,0); ctx.imageSmoothingEnabled=false;
   if(!gymReady){ ctx.drawImage(SKY,0,0); clouds.forEach(c=>ctx.drawImage(CLOUD,Math.round(c.x),c.y)); }
   else { ctx.fillStyle='#14121c'; ctx.fillRect(0,0,W,H); }
   let sx=0,sy=0;
@@ -5788,7 +5801,7 @@ function fit(){
   const nvw=Math.max(nw,Math.round(HV*r.width/r.height));
   if(nw!==W||nvw!==VW){
     const wChanged=nw!==W;
-    W=nw; VW=nvw; MX=Math.floor((VW-W)/2); if(!G.multi) AW=W; cv.width=VW*2; cv.height=HV*2; ctx.imageSmoothingEnabled=false;
+    W=nw; VW=nvw; MX=Math.floor((VW-W)/2); if(!G.multi) AW=W; cv.width=VW*RES; cv.height=HV*RES; ctx.imageSmoothingEnabled=false;
     if(wChanged){ buildScene(); buildGym(); if(G.f) G.f.forEach(f=>{ f.x=Math.max(12,Math.min(AW-12,f.x)); }); }
   }
   const sc=Math.min(r.width/VW,r.height/HV);

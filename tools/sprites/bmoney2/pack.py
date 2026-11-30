@@ -9,10 +9,12 @@ BG = bg_color(np.asarray(Image.open(C.SHEET).convert('RGB')).astype(int))
 main, sup, fx, raw_pose, SCALE, raw = pickle.load(open('frames.pkl', 'rb'))
 src_pack = open('../goblin/pack.py').read()
 exec(src_pack[src_pack.index('def atlas'):src_pack.index('def fxitem')])   # reuse the goblin v1 atlas packer
+from hd import HD, atlas_hd, shrink
+if HD > 1: atlas = atlas_hd
 
 
 def prop(name, key, width, how='center', dv=2):
-    r = raw[key]; im = despill(trim(down(r, width / r.shape[1])), BG)
+    r = raw[key]; im = despill(trim(down(r, width * HD / r.shape[1])), BG)
     h, w = im.shape[:2]
     ax, ay = {'center': (w / 2, h / 2), 'front': (w - h * 0.5, h * 0.5), 'floor': (w / 2, h)}[how]
     return (name, im, ax, ay, dv)
@@ -35,5 +37,5 @@ it += [prop(f'flame{j}', f'pobj{j}', w, 'center') for j, w in enumerate((60, 70,
 it += [prop(f'pboom{j}', f'pobj{j + 3}', w, 'floor') for j, w in enumerate((80, 100))]   # purple flames erupting (summon) and hit bursts
 src, pos, n = atlas(it); print('super atlas', n // 1024, 'KB')
 supj = {'src': src, 'spr': {k: [v[0], v[1], v[2], v[3], int(round(v[4])), int(round(v[5])), v[6]] for k, v in pos.items()}, 'meta': {}}
-json.dump({'main': mainj, 'super': supj}, open('bmoney.json', 'w'))
+json.dump({'main': shrink(mainj), 'super': shrink(supj)}, open('bmoney.json', 'w'))
 print({k: spr[k] for k in ('idle0', 'special5', 'wave2')}, {k: supj['spr'][k] for k in ('2', 'hd', 'flame2')})

@@ -20,6 +20,7 @@ for k, v in R.items(): print(f'{k:8}', len(v), [f.shape[:2] for f in v])
 ih = np.median([trim(f).shape[0] for f in R['idle']]); iw = np.median([trim(f).shape[1] for f in R['idle']])
 if hasattr(C, 'IDLE_H'): SCALE = float(C.IDLE_H / ih)   # match a drawn height (atlas px)
 else: SCALE = float(np.sqrt(C.OLD_IDLE[0] * C.OLD_IDLE[1] / (ih * iw)))   # match a drawn area
+SCALE *= int(os.environ.get('HD', '1'))   # high-detail test
 print('scale', round(SCALE, 4))
 
 
