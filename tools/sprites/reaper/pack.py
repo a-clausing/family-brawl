@@ -10,6 +10,8 @@ BG = bg_color(np.asarray(Image.open(C.SHEET).convert('RGB')).astype(int))
 main, sup, fx, raw_pose, SCALE, raw = pickle.load(open('frames.pkl', 'rb'))
 src_pack = open('../goblin/pack.py').read()
 exec(src_pack[src_pack.index('def atlas'):src_pack.index('def fxitem')])   # reuse the goblin v1 atlas packer
+from hd import HD, atlas_hd, shrink
+if HD > 1: atlas = atlas_hd
 
 
 def prop(name, key, k=1.0, how='center', dv=2, front=False):   # props at the frames' own scale (times k)
@@ -39,5 +41,5 @@ it += [prop('morb0', 'pobj0', 1.0), prop('morb1', 'pobj1', 1.0), prop('merge', '
 it += [prop(f'mboom{j}', f'pimp{j}', 1.0, 'floor') for j in range(2)]
 src, pos, n = atlas(it); print('super atlas', n // 1024, 'KB')
 supj = {'src': src, 'spr': {k: [v[0], v[1], v[2], v[3], int(round(v[4])), int(round(v[5])), v[6]] for k, v in pos.items()}, 'meta': {}}
-json.dump({'main': mainj, 'super': supj}, open('reaper.json', 'w'))
+json.dump({'main': shrink(mainj), 'super': shrink(supj)}, open('reaper.json', 'w'))
 print({k: spr[k] for k in ('idle0', 'orb0', 'orb2', 'oburst1', 'special4')}, {k: supj['spr'][k] for k in ('3', 'hd', 'merge', 'mboom1')})

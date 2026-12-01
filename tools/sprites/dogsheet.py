@@ -1,3 +1,4 @@
+import os
 # Shared cutter for the small-dog fighters (Haddie, Harper). Each dog's folder has a config.py with
 # the sheet path, row boxes and sizes; run `python3 build.py` from that folder.
 #
@@ -86,6 +87,8 @@ def down(arr, scale):
     h, w = arr.shape[:2]; nw, nh = max(1, round(w * scale)), max(1, round(h * scale))
     r = np.asarray(Image.fromarray((pm * 255).astype(np.uint8), 'RGBA').resize((nw, nh), Image.BOX if scale < 1 else Image.LANCZOS)).astype(np.float32) / 255
     al = np.clip(r[..., 3:4], 0, 1); rgb = np.where(al > 0, r[..., :3] / np.maximum(al, 1e-4), 0); keep = al > 0.5
+    if os.environ.get('HD', '1') != '1':   # high-detail test: soft edges instead of the hard pixel-art edge
+        a2 = np.where(al > 0.08, al, 0); return (np.concatenate([np.clip(rgb, 0, 1) * (a2 > 0), a2], 2) * 255).astype(np.uint8)
     return (np.concatenate([np.clip(rgb, 0, 1) * keep, keep], 2) * 255).astype(np.uint8)
 
 
