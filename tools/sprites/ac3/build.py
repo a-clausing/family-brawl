@@ -42,10 +42,22 @@ def frame(n):
     return anchor(despill(trim(down(raw, s)), BG), mode)
 
 
+def torso_x(f):   # middle of his torso (rows 22-45% down, columns at least 60% solid)
+    a = f['img'][..., 3] > 0; top = int(np.where(a.any(1))[0].min()); h = f['ay'] - top
+    b = a[top + int(h * .22):top + int(h * .45)]; c = np.where(b.sum(0) > b.shape[0] * 0.6)[0]
+    return (c.min() + c.max()) / 2 if len(c) else None
+
+
 main = {}
 for n in R:
     if n.startswith('super'): continue
     k = n.rstrip('0123456789'); main.setdefault(k, []).append(frame(n))
+# Walk: line every frame up by his torso, not his legs (a long stride moved the leg-based anchor ~10 game px and his
+# body lurched back and forth; Alex: "a little glitchy especially in his walk"). Same torso spot as in idle.
+IT = float(np.mean([torso_x(f) - f['ax'] for f in main['idle']]))
+for f in main['walk']:
+    t = torso_x(f)
+    if t is not None: f['ax'] = t - IT
 sup = [frame(f'super{j}') for j in range(8)]
 raw_pose = R[f'super{C.POSE}'][0]
 pickle.dump((main, sup, {}, raw_pose, SCALE * KPIC.get('13-super', 1.0), {}), open('frames.pkl', 'wb'))

@@ -24,6 +24,6 @@ IDLE_H = 106      # game atlas idle height at the usual 2x detail (unchanged siz
 # matched against idle0's) where the face is clear (walk, jump, kick, throw/hit, victory, special, super); the rest from
 # matching poses: block/punch guard = the kick picture's guard stance, duck = the jump's crouch, roll's last frame = idle,
 # knocked down = the get-up picture's lying frame.
-KPIC = {'02-walk': 1.64, '03-jump': 1.30, '04-duck-low': 1.03, '05-block-punch': 1.25, '06-roll': 1.30,
+KPIC = {'02-walk': 1.60, '03-jump': 1.30, '04-duck-low': 1.03, '05-block-punch': 1.25, '06-roll': 1.30,
         '07-kick-jkick': 1.48, '08-throw-hit': 1.23, '09-down': 0.84, '11-getup-win-sword': 1.52,
         '12-special': 1.55, '13-super': 1.85}
