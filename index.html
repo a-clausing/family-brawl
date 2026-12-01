@@ -999,7 +999,7 @@ const BAL={
   ogre:{armorCD:240, punch:{st:10, rc:22, box:[9,30,-46,-34]}, low:{st:10, rc:22, box:[9,29,-30,-9]}, kick:{st:13, rc:33, box:[9,32,-34,-14]}, air:{st:8, rc:12}, special:{rc:30}},   // Defense/Power 10 paid for with very slow swings; he shrugs off at most one light hit every 4 s
   troll:{armorCD:75},   // like Becky: after shrugging off a light hit, the next one within 1.25 s staggers him
   ac:   {punch:{rc:6, dmg:6}, low:{dmg:6}, kick:{dmg:11, st:5}, speed:1.7, armor:0.08},
-  becky:{punch:{dmg:5}, low:{dmg:5}, kick:{dmg:9, st:5}, armorCD:75, speed:1.75},
+  becky:{punch:{dmg:5, st:3, rc:6}, low:{dmg:5, st:3, rc:6}, kick:{dmg:9, st:4, rc:9}, special:{st:8, rc:8}, armorCD:75, speed:1.75},   // quicker recovery (Nov 30 2026: she won only ~28%)
   bmoney:{punch:{dmg:6}, low:{dmg:6}, kick:{dmg:10, st:4}, air:{dmg:8}, speed:2.1},
   winston:{punch:{dmg:6, st:2, rc:5, hs:15, bs:10}, low:{dmg:5, st:2, hs:14}, kick:{dmg:10, st:4, rc:9, hs:19, bs:11}, air:{dmg:8}, speed:2.1},
   goblin:{punch:{dmg:6}, kick:{dmg:10}, air:{dmg:8}},
@@ -2491,7 +2491,7 @@ function startRound(){
 // Specials (Alex, Nov 20 2026): no longer earned with meter (only supers are). They're free, one out at a time, and
 // recharge; the stronger the special, the longer the wait (frames, 60 = 1 s). The dagger and fireball hit like a punch,
 // so they come back fast. Every special ends on the first fighter it hits.
-const SKILL_CD_BY={goblin:36, imp:36, becky:90, haddie:90, slime:90, skeleton:150, orc:120, troll:180, ogre:240, golem:120, demon:140, dragon:90, forgotten:210, raven:150, reaper:100, harper:120, bmoney:135, winston:135, ac:105};
+const SKILL_CD_BY={goblin:36, imp:36, becky:60, haddie:90, slime:90, skeleton:150, orc:120, troll:180, ogre:240, golem:120, demon:140, dragon:90, forgotten:210, raven:150, reaper:100, harper:120, bmoney:135, winston:135, ac:105};
 const skillCDOf=f=>SKILL_CD_BY[f.key]||120;
 // CAVE TROLL'S STOMP (Alex's spec): a foot stomp whose small shockwave hits everyone on the ground within STOMP_R of his
 // body on either side, for moderate damage and a small hop back (never a knockdown). Fighters in the air above it are missed.
@@ -5488,7 +5488,7 @@ setInterval(keepAwake,1500); document.addEventListener('visibilitychange',keepAw
 // version.json next to index.html. Alex (Nov 20 2026): check only when the app is opened (launch, or coming back on
 // screen), tell the player, load the new version right away if they're on a menu, and otherwise tell them to close and
 // reopen the app. After an update loads, a message says so (the last build seen is kept in localStorage nrb.build).
-const BUILD_ID='a563a3c56f3e'; let UPD=null, updTold=false;
+const BUILD_ID='54ab2e9ca124'; let UPD=null, updTold=false;
 function toast(msg,ms=4000){
   let t=document.getElementById('updToast');
   if(!t){ t=document.createElement('div'); t.id='updToast'; t.setAttribute('role','status'); document.body.appendChild(t); }
