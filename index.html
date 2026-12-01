@@ -3961,7 +3961,7 @@ function drawSuperProj(p){
   }
   else if(p.type==='sbook'){   // Becky's dragon, head at p.x: swoops in breathing harder (dragon0-2), body bobbing on its wingbeat
     const nm=p.t<6?'dragon0':p.t<12?'dragon1':((p.t>>2)%2?'dragon2':'dragon1');
-    drawSup('becky',f.alt,nm,p.x,p.y+Math.sin(p.t*0.3)*2,dir,0.9,Math.min(1,0.4+p.t*0.1));
+    drawSup('becky',f.alt,nm,p.x,p.y+Math.sin(p.t*0.3)*2,dir,0.9,Math.min(1,0.4+p.t*0.1),-0.52);   // Alex's drawing dives ~30°: turned level with the ground (Alex, Nov 30)
     if(p.t%2===0) part(p.x-dir*(30+rnd()*60),p.y-8-rnd()*24,-p.vx*0.1,-0.3,12,(f.alt?BOLT_FX_ALT:BOLT_FX)[p.t%3],2,-0.01);
   }
 }
@@ -5488,7 +5488,7 @@ setInterval(keepAwake,1500); document.addEventListener('visibilitychange',keepAw
 // version.json next to index.html. Alex (Nov 20 2026): check only when the app is opened (launch, or coming back on
 // screen), tell the player, load the new version right away if they're on a menu, and otherwise tell them to close and
 // reopen the app. After an update loads, a message says so (the last build seen is kept in localStorage nrb.build).
-const BUILD_ID='54ab2e9ca124'; let UPD=null, updTold=false;
+const BUILD_ID='4740f97cd228'; let UPD=null, updTold=false;
 function toast(msg,ms=4000){
   let t=document.getElementById('updToast');
   if(!t){ t=document.createElement('div'); t.id='updToast'; t.setAttribute('role','status'); document.body.appendChild(t); }
