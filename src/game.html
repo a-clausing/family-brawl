@@ -380,7 +380,7 @@ details.howto summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:
         <img class="tport" alt="" data-port="becky">
         <span class="badges"></span>
         <span class="nm">BECKY</span>
-        <span class="spc">Special: Coffee Mug Toss</span>
+        <span class="spc">Special: Lightning Spell</span>
       </button>
       <button class="pick" data-c="bmoney" aria-pressed="false" style="--fc:#a24dff">
         <img class="tport" alt="" data-port="bmoney">
@@ -1266,7 +1266,7 @@ function acFrame(f){
 }
 // g is a context in game units with a 2x device transform; sheet pixels are half a game pixel
 const BKS=window.BK_SHEET, BKIMG=new Image(); let bkReady=false;
-const BK_HAND=BKS.hand;   // [ahead, above feet] in sheet-half px (times her drawK): where the coffee mug leaves her fist
+const BK_HAND=BKS.hand;   // [ahead, above feet] in sheet-half px (times her drawK): where her lightning leaves her hand
 // Alternate palettes for mirror matches: rotate each fighter's accent hue (AC blue->red, Brick red->blue, Becky green->purple)
 const ALT={};
 function makeAlt(key,img,test,shift,boost=1,store=ALT){
@@ -1502,6 +1502,11 @@ function stdFrame(f){   // fighters drawn with Alex's sprite-sheet prompt (art/s
             if(k<st*0.3) return 'special0'; if(k<st*0.6) return 'special1'; if(k<st*0.85) return 'special2'; if(k<st) return 'special3';
             if(k<st+3) return 'special4'; return k<st+10?'special5':k<st+rc*0.8?'special6':'special0';
           }
+          if(f.key==='becky'){   // Lightning Spell: 0 stance, 1 hand charges behind her, 2 crackling ball overhead, 3 thrusts the glowing hand
+            // (the bolt leaves it; frame 4, with the bolt drawn on, is skipped since the bolt flies as its own sprite), 5 sparks fade
+            if(k<st*0.33) return 'special0'; if(k<st*0.66) return 'special1'; if(k<st) return 'special2';
+            return k<st+5?'special3':k<st+ac+rc*0.8?'special5':'special0';
+          }
           if(f.key==='raven'){   // Shadow Rush: 0-2 crouch and point the pup on (together), then Raven points alone ('rpoint') while
             // the pup is out (pupStep), 6 the pup back at his side
             if(k<st*0.35) return 'special0'; if(k<st*0.7) return 'special1'; if(k<st) return 'special2';
@@ -1620,7 +1625,7 @@ function wnFrame(f){
   return 'idle0';
 }
 const SHEETS={ac:{S:()=>ACS,img:()=>ACIMG,frame:stdFrame,ready:()=>acReady},   // v2 art (Nov 22 2026): sword on his back; acFrame was v1's picker, unused now
-  becky:{S:()=>BKS,img:()=>BKIMG,frame:bkFrame,ready:()=>bkReady},
+  becky:{S:()=>BKS,img:()=>BKIMG,frame:stdFrame,ready:()=>bkReady},   // v4 (Nov 30 2026): high-detail pictures, standard layout
   bmoney:{S:()=>BMS,img:()=>BMIMG,frame:stdFrame,ready:()=>bmReady},   // v2 art (Nov 21 2026): Alex's standard-layout sheet; bmFrame was v1's picker, unused now
   winston:{S:()=>WNS,img:()=>WNIMG,frame:wnFrame,ready:()=>wnReady},
   haddie:{S:()=>HDS,img:()=>HDIMG,frame:dogFrame,ready:()=>hdReady},
@@ -2780,10 +2785,11 @@ function spawnSpecial(f){
     // the crescent: a short-to-medium run along the floor (jump it or block it), skipping anyone the sword already hit
     G.proj.push({type:'ripple',owner:f,x,y:GROUND,vx:f.dir*4.2,t:0,range:SLASH_WAVE_T,dmg:SLASH_WAVE_DMG,kb:2.2,hs:15,bs:10,hitl});
     sparks(x,GROUND-6,f.alt?BM_FX_ALT:BM_FX,10); sfx('whoosh');
-  } else if(f.key==='becky'){   // COFFEE MUG TOSS: a mug flies straight from her fist (block it, jump it or duck it)
+  } else if(f.key==='becky'){   // LIGHTNING SPELL (Nov 30 2026; was the Coffee Mug Toss): a bolt crackles straight from her hand at chest
+    // height (block it, jump it or duck it). Still the projectile type 'mug' inside the game, so the AI and hit code know it.
     const k=CH.becky.drawK||1, x=f.x+f.dir*BK_HAND[0]*k, y=f.y-BK_HAND[1]*k;
-    G.proj.push({type:'mug',owner:f,x,y,vx:f.dir*4.8,t:0,dmg:8,kb:2.2,hs:18,bs:10});
-    sfx('whoosh');
+    G.proj.push({type:'mug',owner:f,x,y,vx:f.dir*5.6,t:0,dmg:8,kb:2.2,hs:18,bs:10});
+    sparks(x,y,f.alt?BOLT_FX_ALT:BOLT_FX,8); sfx('whoosh');
   } else {
     const x=f.x+f.dir*22;
     G.proj.push({type:'wave',owner:f,x,y:GROUND,vx:f.dir*2.7,t:0,dmg:12,kb:3,hs:24,bs:12,launch:true,kd:true});
@@ -2814,7 +2820,7 @@ const WN_FX=['#2f9bff','#8fd0ff','#e6f6ff'], WN_FX_ALT=['#ff8a1f','#ffc27a','#ff
 const WN_MOUTH=[23,30];   // Winston's mouth: forward, up (game px); was [21,27] before he grew 10%
 const HD_MOUTH=[21,17];   // Haddie's mouth on her puke frames: forward, up (game px); was [22,18] before she shrank
 const PUKE_FX=['#c6f23a','#8fd11e','#eaffb0'];
-const COFFEE_FX=['#6b3a1c','#a0612e','#f4ead8'];   // coffee splash + bits of white mug
+const BOLT_FX=['#c6ff4a','#7dff3a','#ffffff'], BOLT_FX_ALT=['#ff7ad9','#c05cff','#ffffff'];   // Becky's green lightning (mirror match: pink)
 const HP_MOUTH=[19,20];   // Harper's mouth on her yap frames: forward, up (game px)
 const YAP_FX=['#ff2fa0','#ff8fd0','#ffe0f2'], YAP_FX_ALT=['#2fe07a','#8ff0b8','#e0ffee'];
 const IMP_HAND=[18,22];
@@ -2886,10 +2892,10 @@ function endSprint(f,o){
    and each one does the damage of three of that fighter's specials. */
 const RM_T1=6, RM_T2=24, RM_ORB_V=5.5, RM_MIN=60, RM_AHEAD=90, RM_MERGE=14, RM_MERGE_R=110, RM_RISE=20, RM_PULL=110, RM_PULLV=2.4;   // Reaper's Monster Merge: orb throws (u), orb speed, merge point, merge blast, monster rise, whole-map pull
 const SUPER_COST=100, CINE=86, FERRARI_V=7.5, ORC_SUPER_V=5.2, TQ_V=4.4, OWAVE_V=4.8, OGRE_AXE_DMG=66, RUNE_WARN=40, PILLAR_T=50, HOLE_AHEAD=72, HOLE_GROW=22, HOLE_PULL=96, HOLE_R=112, HOLE_TICK=16, HOLE_DMG=4, HOLE_CAP=24, HOLE_BOOM=30, HOLE_BOOM_R=56, FIRE_WIND=26, FIRE_T=110, FIRE_TICK=10, FIRE_DMG=5, METEOR_N=6, METEOR_WARN=32, METEOR_GAP=10, METEOR_FALL=22, METEOR_SMALL=12, METEOR_BIG=36;   // Demon Lord's meteor shower   // RUNE_WARN: frames of rune warning before the Golem's pillars erupt; PILLAR_T: how long they stand   // OWAVE_V: the Axe Chop shockwave's speed; OGRE_AXE_DMG: a direct axe hit   // TQ_V: the Cave Troll's Earthquake ripple speed   // ORC_SUPER_V: the Body Slam's rush speed   // close-up length in frames (~1.4s): zoom in, hold on the power pose, snap back out
-const CINE_Z={goblin:2.5,ac:1.5,brick:1.7,becky:2.2,volt:2.4,bmoney:1.45,winston:2.6,haddie:2.4,harper:2.6,slime:3.0,imp:2.6,skeleton:1.9,orc:1.9,troll:1.8,ogre:1.45,golem:1.35,demon:1.35,dragon:1.18,forgotten:1.35,raven:1.55,reaper:1.5}, CINE_FY={reaper:30,raven:28,forgotten:48,dragon:50,demon:50,golem:50,ogre:46,troll:26,orc:24,skeleton:22,goblin:18,ac:30,brick:50,becky:31,volt:24,bmoney:20,winston:14,haddie:22,harper:15,slime:9,imp:20};   // close-up zoom and framing height per fighter
+const CINE_Z={goblin:2.5,ac:1.5,brick:1.7,becky:1.4,volt:2.4,bmoney:1.45,winston:2.6,haddie:2.4,harper:2.6,slime:3.0,imp:2.6,skeleton:1.9,orc:1.9,troll:1.8,ogre:1.45,golem:1.35,demon:1.35,dragon:1.18,forgotten:1.35,raven:1.55,reaper:1.5}, CINE_FY={reaper:30,raven:28,forgotten:48,dragon:50,demon:50,golem:50,ogre:46,troll:26,orc:24,skeleton:22,goblin:18,ac:30,brick:50,becky:31,volt:24,bmoney:20,winston:14,haddie:22,harper:15,slime:9,imp:20};   // close-up zoom and framing height per fighter
 const SUPER_DMG={ac:62, brick:58, becky:48, volt:62, bmoney:58, winston:56, haddie:56, harper:56, slime:56, imp:58,goblin:52,skeleton:56,orc:60,troll:58,ogre:52,golem:56,demon:36,dragon:50,forgotten:54,raven:56,reaper:68};   // B-Money: wave 14 + uppercut 44   // 3 specials' worth, scaled to the 200 health bar
-const SUPER_NAME={reaper:'MONSTER MERGE',raven:'FROM ABOVE',forgotten:'REALITY COLLAPSE',dragon:'INFERNO BREATH',demon:'INFERNAL APOCALYPSE',golem:'RUNIC ERUPTION',ogre:'AXE CHOP',troll:'EARTHQUAKE',orc:'BODY SLAM',ac:'BLADE FURY',brick:'RACK QUAKE',becky:'BOOK STACK THROW',volt:'OVERLOAD FURY',bmoney:'FERRARI',winston:'BODY CHECK',haddie:'TRASH PILE ATTACK',harper:'ANXIETY SHAKES',slime:'SPLIT & SLAM',imp:'DEMON FIREBALL',goblin:'POISON BOMB',skeleton:'SKELETON ARMY'};
-const SUPER_POSE={ac:2,brick:2,becky:1,volt:0,bmoney:2,winston:10,haddie:2,harper:3,slime:3,imp:3,goblin:3,skeleton:3,orc:1,troll:3,ogre:2,golem:3,demon:3,dragon:3,forgotten:3,raven:3,reaper:3};
+const SUPER_NAME={reaper:'MONSTER MERGE',raven:'FROM ABOVE',forgotten:'REALITY COLLAPSE',dragon:'INFERNO BREATH',demon:'INFERNAL APOCALYPSE',golem:'RUNIC ERUPTION',ogre:'AXE CHOP',troll:'EARTHQUAKE',orc:'BODY SLAM',ac:'BLADE FURY',brick:'RACK QUAKE',becky:'DRAGON SPIRIT',volt:'OVERLOAD FURY',bmoney:'FERRARI',winston:'BODY CHECK',haddie:'TRASH PILE ATTACK',harper:'ANXIETY SHAKES',slime:'SPLIT & SLAM',imp:'DEMON FIREBALL',goblin:'POISON BOMB',skeleton:'SKELETON ARMY'};
+const SUPER_POSE={ac:2,brick:2,becky:4,volt:0,bmoney:2,winston:10,haddie:2,harper:3,slime:3,imp:3,goblin:3,skeleton:3,orc:1,troll:3,ogre:2,golem:3,demon:3,dragon:3,forgotten:3,raven:3,reaper:3};
 const BF_DASH=7, BF_DASH_T=40, BF_REACH=26, BF_GAP=9, BF_BLADE=27, BF_HITS=[12,12,12], BLADE_V=7.5, BLADE_DMG=26;   // AC's Blade Fury: 3 x 12 + the blade 26 = SUPER_DMG.ac 62
 const AC_FX=['#e6f6ff','#7fc4ff','#3b7cff'], AC_FX_ALT=['#ffe9e0','#ff9a7f','#ff4a3d'];
 const AC_RELEASE=[33.3, 48.6], BK_REL=SUPERS.becky.meta.rel;   // where the barbell / book stack leaves their hands [ahead, above feet]
@@ -3245,19 +3251,17 @@ function superStep(f,o){
           dmg:SUPER_DMG.haddie,kb:4,hs:46,bs:0,unblockable:true,launch:true}); sfx('whoosh'); G.shake=Math.max(G.shake,3); }
       } else if(u<34) s.fr=5; else return endSuper(f,o);
       break; }
-    case 'becky': {   // BOOK STACK THROW: a bookshelf pops up, she pulls a stack off it and heaves it across the arena
-      // v3 frames: 0 guard, 1-3 at the shelf (shelf drawn in), 4-5 stack in her arms, 6 throw, 8 back to guard
-      const shX=()=>f.x+f.dir*SUPERS.becky.meta.shelf*(CH.becky.drawK||1);
-      if(t===10) bkPuff(f,shX());   // the shelf appears in a dust cloud
-      if(t<=CINE){ s.fr=t<10?0:t<24?1:t<38?2:3; break; }
-      if(u===0) bkPuff(f,shX());    // ...and vanishes in one once she has the stack
-      if(u<10) s.fr=u<5?4:5;
-      else if(u<22){
-        s.fr=6;
-        if(u===10){ f.dir=o.x>=f.x?1:-1; const k=CH.becky.drawK||1;
-          G.proj.push({type:'sbook',sup:1,owner:f,x:f.x+f.dir*BK_REL[0]*k,y:f.y-BK_REL[1]*k,vx:f.dir*6.5,t:0,
-            dmg:SUPER_DMG.becky,kb:4,hs:46,bs:0,unblockable:true,launch:true}); sfx('whoosh'); G.shake=Math.max(G.shake,3); }
-      } else { s.fr=8; if(u>=36) return endSuper(f,o); }
+    case 'becky': {   // DRAGON SPIRIT (Nov 30 2026; was the Book Stack Throw): she pulls her spellbook from the satchel, opens it and
+      // reads; green magic swirls, a dragon spirit rises behind her (close-up) and breathes fire, then it flies off across the whole
+      // arena breathing fire, hitting everyone in its path once at any height (projectile 'sbook', drawn as the dragon).
+      // Frames: 0 stance, 1 book out, 2 book open, 3 reading in a swirl, 4 the spirit rises (close-up), 5 it breathes, 6 gone, 7 stance.
+      if(t<=CINE){ s.fr=t<10?0:t<22?1:t<34?2:3; break; }
+      if(u<14) s.fr=4;
+      else if(u<24){ s.fr=5;
+        if(u===20){ f.dir=o.x>=f.x?1:-1;
+          G.proj.push({type:'sbook',sup:1,owner:f,x:f.x+f.dir*20,y:f.y-30,vx:f.dir*6.5,t:0,
+            dmg:SUPER_DMG.becky,kb:4,hs:46,bs:0,unblockable:true,launch:true}); sfx('whoosh'); }
+      } else if(u<38) s.fr=6; else { s.fr=7; if(u>=48) return endSuper(f,o); }
       break; }
     case 'bmoney': {   // FERRARI (Nov 21 2026): raises his sword, purple flames erupt beside him, Ferrari (his flaming armored warhorse)
       // appears and he swings up into the saddle (close-up: Ferrari rearing), then they charge across the whole stage the way
@@ -3421,12 +3425,10 @@ function quakeEnd(f,p){
 // impact of a thrown super (AC's barbell, Haddie's trash)
 function bkPuff(f,x){ G.parts.push({type:'sfx',key:'becky',name:'puff',x,y:GROUND+2,life:22,max:22,sc:1.1,alt:f.alt}); dust(x,GROUND,8); }
 function superBlast(f,o,p){
-  if(p.type==='sbook'){   // the stack bursts: books everywhere, loose pages, a dust cloud
-    G.parts.push({type:'sfx',key:'becky',name:'puff',x:o.x,y:GROUND+2,life:30,max:30,sc:1,alt:f.alt});
-    G.parts.push({type:'sfx',key:'becky',name:'burst',x:o.x,y:o.y-20,life:24,max:24,sc:1,alt:f.alt});
-    G.parts.push({type:'sfx',key:'becky',name:'papers',x:o.x+(p.vx>0?8:-8),y:o.y-34,life:34,max:34,sc:0.9,alt:f.alt});
-    G.parts.push({type:'sfx',key:'becky',name:'star',x:o.x,y:o.y-26,life:14,max:14,sc:1,alt:f.alt});
-    debris(o.x,GROUND-2,8);
+  if(p.type==='sbook'){   // Becky's dragon: a green fire explosion on whoever it hits
+    G.parts.push({type:'sfx',key:'becky',name:'boom1',x:o.x,y:GROUND+2,life:26,max:26,sc:1,alt:f.alt});
+    G.parts.push({type:'sfx',key:'becky',name:'boom2',x:o.x,y:GROUND+2,life:36,max:36,sc:0.9,alt:f.alt});
+    sparks(o.x,o.y-26,f.alt?BOLT_FX_ALT:BOLT_FX,14); debris(o.x,GROUND-2,6);
   } else if(p.type==='strash'){
     G.parts.push({type:'sfx',key:'haddie',name:'pile',x:o.x,y:GROUND+2,life:40,max:40,sc:1,alt:f.alt});
     G.parts.push({type:'sfx',key:'haddie',name:'star',x:o.x,y:o.y-24,life:14,max:14,sc:1,alt:f.alt});
@@ -3762,10 +3764,10 @@ function superProj(p){
     return false;
   }
   if(p.type==='sbar'||p.type==='strash'||p.type==='sbook'||p.type==='sdemon'){
-    if(live && (Math.abs(p.x-o.x)<o.cfg.w/2+10 || Math.sign(o.x-p.x)!==Math.sign(p.vx))){
+    if(live && !p.done && (Math.abs(p.x-o.x)<o.cfg.w/2+10 || Math.sign(o.x-p.x)!==Math.sign(p.vx))){
       superLanded(f);
       const keep=f.meter; p.noScale=true; applyHit(f,o,p,p.x-p.vx*10,o.x,o.y-26); f.meter=keep; if(o.hp>0) knockDown(o,Math.sign(p.vx),2.6,-4.4);
-      superBlast(f,o,p); return true;
+      superBlast(f,o,p); if(p.type!=='sbook') return true; p.done=1;   // Becky's dragon flies on off the screen
     }
     return p.x<-40||p.x>AW+40;
   }
@@ -3934,7 +3936,11 @@ function drawSuperProj(p){
     drawSup('imp',f.alt,nm,p.x,p.y+Math.sin(p.t*0.6),dir,sc);
     if(p.t%2===0) part(p.x-dir*(30+rnd()*40),p.y+(rnd()-0.5)*30,-p.vx*0.1,-0.3,12,(f.alt?IMP_FX_ALT:IMP_FX)[p.t%3],2,-0.01);
   }
-  else if(p.type==='sbook'){ drawSup('becky',f.alt,'speed',p.x-dir*16,p.y,dir,1,0.9); drawSup('becky',f.alt,'stack',p.x,p.y,dir,1.15,1,Math.sin(p.t*0.4)*0.12); }
+  else if(p.type==='sbook'){   // Becky's dragon, head at p.x: swoops in breathing harder (dragon0-2), body bobbing on its wingbeat
+    const nm=p.t<6?'dragon0':p.t<12?'dragon1':((p.t>>2)%2?'dragon2':'dragon1');
+    drawSup('becky',f.alt,nm,p.x,p.y+Math.sin(p.t*0.3)*2,dir,0.9,Math.min(1,0.4+p.t*0.1));
+    if(p.t%2===0) part(p.x-dir*(30+rnd()*60),p.y-8-rnd()*24,-p.vx*0.1,-0.3,12,(f.alt?BOLT_FX_ALT:BOLT_FX)[p.t%3],2,-0.01);
+  }
 }
 function drawHeldFx(f){   // Winston holds the bone in his mouth while winding up the throw
   if(f.key!=='winston' || f.move!=='special' || f.state!=='attack' || !wnReady) return;
@@ -4137,7 +4143,6 @@ function throwStep(f,o){
   phys(f);
 }
 function throwFrame(f){ const t=f.thr?f.thr.t:0;
-  if(f.key==='becky') return t<6?'punch1':(t<24?'punch2':'punch3');   // Becky v3: reach, hold, toss
   return t<6?'lpunch1':(t<16?'hpunch3':(t<24?'hpunch4':'hpunch5')); }
 const lieFrame=f=>SHEETS[f.key].S().spr['down4']?'down4':'down3';   // lying flat on the floor
 function lieMid(f){ const r=SHEETS[f.key].S().spr[lieFrame(f)]; return r?f.dir*(r[2]/2-r[4])/(r[6]||2)*((CH[f.key]&&CH[f.key].drawK)||1):0; }   // body middle vs f.x while lying
@@ -4397,7 +4402,7 @@ function updProj(){
       if(p.type==='fireball'){ sparks(hx,p.y,p.owner.alt?IMP_FX_ALT:IMP_FX,12); G.parts.push({type:'sfx',key:'imp',name:'spark1',x:hx,y:p.y+8,life:12,max:12,sc:0.45,alt:p.owner.alt}); }
       if(p.type==='slimeshot'){ sparks(hx,p.y,p.owner.alt?SLIME_FX_ALT:SLIME_FX,10); G.parts.push({type:'sfx',key:'slime',name:'splat',x:hx,y:p.y+6,life:16,max:16,sc:0.45,alt:p.owner.alt}); }
       if(p.type==='ripple'){ sparks(hx,GROUND-10,p.owner.alt?BM_FX_ALT:BM_FX,10); G.parts.push({type:'sfx',key:'bmoney',name:'pburst1',x:hx,y:GROUND+2,life:14,max:14,sc:0.55,alt:p.owner.alt,main:true}); }
-      if(p.type==='mug'){ sparks(hx,p.y,COFFEE_FX,12); G.parts.push({type:'sfx',key:'becky',name:'star',x:hx,y:p.y,life:10,max:10,sc:0.7}); }
+      if(p.type==='mug'){ sparks(hx,p.y,p.owner.alt?BOLT_FX_ALT:BOLT_FX,12); G.parts.push({type:'sfx',key:'becky',name:'zap0',x:hx,y:p.y+10,life:14,max:14,sc:0.8,alt:p.owner.alt,main:true}); }
       gone=true; break;
     }
     }
@@ -4545,10 +4550,11 @@ function txt(s,x,y,size,col,align='center'){
 }
 function drawProj(p){
   if(p.sup){ drawSuperProj(p); return; }
-  if(p.type==='mug'){   // coffee mug with a splash trailing behind, wobbling as it flies
-    const dir=Math.sign(p.vx)||1;
-    drawSup('becky',p.owner.alt,'mugfly',p.x-dir*13,p.y,dir,1,1);   // the package's flying mug, speed lines included (mug at the front)
-    if(p.t%3===0) part(p.x-dir*7,p.y-2,-p.vx*0.15,-0.3-rnd()*0.4,10,COFFEE_FX[(p.t>>2)%2],1,0.08);
+  if(p.type==='mug'){   // Becky's lightning bolt: flickers between her three bolt drawings, front tip at p.x
+    const dir=Math.sign(p.vx)||1, S_=SHEETS.becky, nm='bolt'+(p.t<3?0:((p.t>>1)%2?0:1)), sp=S_.S().spr[nm];
+    if(sp&&S_.ready()){ const [sx,sy,w,h,ax,ay]=sp; ctx.save(); ctx.translate(p.x+dir*4,p.y); ctx.scale(dir,1);
+      ctx.drawImage(sheetImg('becky',p.owner.alt),sx,sy,w,h,-ax/2,-ay/2,w/2,h/2); ctx.restore(); }
+    if(p.t%3===0) part(p.x-dir*(8+rnd()*20),p.y+(rnd()-0.5)*8,-p.vx*0.1,(rnd()-0.5)*0.6,8,(p.owner.alt?BOLT_FX_ALT:BOLT_FX)[(p.t>>1)%3],1,0);
     return;
   }
   if(p.type==='yap'){   // three sound rings, growing as they travel
@@ -4965,7 +4971,7 @@ function drawVSMulti(){   // 2v2 / free-for-all intro: every fighter's card in a
 const VS_LEN=156, VS_SLAM=26;
 const PORT={}; for(const [k,src] of Object.entries(window.PORTRAITS)){ const im=new Image(); im.src=src; PORT[k]=im; }
 const CARD={}; for(const [k,src] of Object.entries(window.CARDS)){ const im=new Image(); im.src=src; CARD[k]=im; }
-const SPECIAL_NAME={reaper:'DARK ORB',ac:'SWORD SLASH',brick:'QUAKE SLAM',becky:'COFFEE MUG TOSS',volt:'HYPER SPRINT',bmoney:'PURPLE SLASH',winston:'BONE THROW',haddie:'PROJECTILE PUKE',harper:'YAP',slime:'SLIME SHOT',imp:'FIREBALL',goblin:'DAGGER TOSS',skeleton:'SWORD SLASH',orc:'SHOULDER CHARGE',troll:'STOMP',ogre:'SHOULDER HIT',golem:'RUNIC BLAST',demon:'SOUL GRASP',dragon:'TAIL SWEEP',forgotten:'VOID GRASP',raven:'SHADOW RUSH'};
+const SPECIAL_NAME={reaper:'DARK ORB',ac:'SWORD SLASH',brick:'QUAKE SLAM',becky:'LIGHTNING SPELL',volt:'HYPER SPRINT',bmoney:'PURPLE SLASH',winston:'BONE THROW',haddie:'PROJECTILE PUKE',harper:'YAP',slime:'SLIME SHOT',imp:'FIREBALL',goblin:'DAGGER TOSS',skeleton:'SWORD SLASH',orc:'SHOULDER CHARGE',troll:'STOMP',ogre:'SHOULDER HIT',golem:'RUNIC BLAST',demon:'SOUL GRASP',dragon:'TAIL SWEEP',forgotten:'VOID GRASP',raven:'SHADOW RUSH'};
 function vsSkip(){ if(G.mode==='play' && G.phase==='vs' && !NET.active && G.pt<VS_LEN-14) G.pt=VS_LEN-14; }
 function drawVS(){
   const t=G.pt, [a,b]=G.f, C=W/2, PS=112, top=16;
