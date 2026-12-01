@@ -386,7 +386,7 @@ details.howto summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:
         <img class="tport" alt="" data-port="bmoney">
         <span class="badges"></span>
         <span class="nm">B-MONEY</span>
-        <span class="spc">Special: Ground Ripple</span>
+        <span class="spc">Special: Purple Blast</span>
       </button>
       <button class="pick" data-c="haddie" aria-pressed="false" style="--fc:#ff3b3b">
         <img class="tport" alt="" data-port="haddie">
@@ -1498,9 +1498,10 @@ function stdFrame(f){   // fighters drawn with Alex's sprite-sheet prompt (art/s
             if(k<st*0.3) return 'special0'; if(k<st*0.65) return 'special1'; if(k<st) return 'special2';
             if(k<st+2) return 'special3'; if(k<=st+ac+2) return 'special4'; return k<st+ac+rc*0.6?'special5':'special6';
           }
-          if(f.key==='bmoney'){   // Purple Slash: 0 stance, 1 draws the sword, 2-3 raises it overhead, 4 swings down, 5 the crescent leaves, 6 follow-through
-            if(k<st*0.3) return 'special0'; if(k<st*0.6) return 'special1'; if(k<st*0.85) return 'special2'; if(k<st) return 'special3';
-            if(k<st+3) return 'special4'; return k<st+10?'special5':k<st+rc*0.8?'special6':'special0';
+          if(f.key==='bmoney'){   // Purple Blast (v3): 0 stance, 1 energy gathers in his rear hand, 2 a big swirling ball, 3 thrusts it out
+            // (it leaves his hand here; frame 4, with the ball drawn leaving, is skipped since the ball flies as its own sprite), 5 recover
+            if(k<st*0.33) return 'special0'; if(k<st*0.66) return 'special1'; if(k<st) return 'special2';
+            return k<st+5?'special3':k<st+ac+rc*0.8?'special5':'special0';
           }
           if(f.key==='becky'){   // Lightning Spell: 0 stance, 1 hand charges behind her, 2 crackling ball overhead, 3 thrusts the glowing hand
             // (the bolt leaves it; frame 4, with the bolt drawn on, is skipped since the bolt flies as its own sprite), 5 sparks fade
@@ -2608,7 +2609,8 @@ const SLASH_LUNGE=3.2;   // Skeleton Warrior's Sword Slash lunges ~25px forward 
 // Specials hit like a punch (Alex, Nov 20 2026): the target flinches the way a punch makes it flinch (the thrower's punch
 // knockback and hit/block stun), never falls or gets knocked down. Damage stays the special's own.
 function punchLike(p){ const pm=p.owner.cfg.moves.punch; return {...p, kb:pm.kb, hs:pm.hs, bs:pm.bs, kd:false, launch:false}; }
-const SWORD_R=44, SWORD_DMG=9, SLASH_WAVE_T=24, SLASH_WAVE_DMG=8;   // B-Money's Purple Slash: sword reach and damage; the crescent runs ~100px
+const SWORD_R=44, SWORD_DMG=9, SLASH_WAVE_T=24, SLASH_WAVE_DMG=8;   // B-Money's old Purple Slash (v2), unused since v3
+const BM_BALL_V=5.5, BM_BALL_DMG=9;   // B-Money v3's Purple Blast: the energy ball's speed and damage (projectile type 'dorb', like the Reaper's orb)
 const SKILL_PROJ={dorb:1,pup:1,vgrasp:1,sgrasp:1,rblast:1,plate:1,mug:1,bone:1,puke:1,yap:1,slimeshot:1,fireball:1,ripple:1,wave:1,dagger:1};
 const skillOut=f=>G.proj.some(p=>p.owner===f&&SKILL_PROJ[p.type]);
 const skillOk=f=>!(f.skillCD>0)&&!skillOut(f);
@@ -2772,19 +2774,11 @@ function spawnSpecial(f){
     const x=f.x+f.dir*HP_MOUTH[0], y=f.y-HP_MOUTH[1];
     G.proj.push({type:'yap',owner:f,x,y,vx:f.dir*5,t:0,dmg:7,kb:1.6,hs:26,bs:10});
     sparks(x,y,f.alt?YAP_FX_ALT:YAP_FX,5); sfx('snap');
-  } else if(f.key==='bmoney'){   // PURPLE SLASH: the sword comes down (hits anyone right in front), then a crescent runs along the floor
-    const x=f.x+f.dir*18, hitl=[], pm=f.cfg.moves.punch;
-    const box={x0:f.x+f.dir*(f.dir>0?4:SWORD_R),x1:f.x+f.dir*(f.dir>0?SWORD_R:4),y0:f.y-50,y1:f.y};
-    if(G.phase==='fight') for(const d of (G.multi?foes(f):[f===G.f[0]?G.f[1]:G.f[0]])){
-      if(d.dead || d.state==='ko' || untouchable(d) || dodgy(d)) continue;
-      const hb=hurt(d); if(box.x1<hb.x0||box.x0>hb.x1||box.y1<hb.y0||box.y0>hb.y1) continue;
-      const hx=(Math.max(box.x0,hb.x0)+Math.min(box.x1,hb.x1))/2;
-      applyHit(f,d,{dmg:SWORD_DMG,kb:pm.kb,hs:pm.hs,bs:pm.bs},f.x,hx,d.y-26); hitl.push(fidx(d));
-      G.parts.push({type:'sfx',key:'bmoney',name:'pburst0',x:hx,y:GROUND+2,life:12,max:12,sc:0.6,alt:f.alt,main:true});
-    }
-    // the crescent: a short-to-medium run along the floor (jump it or block it), skipping anyone the sword already hit
-    G.proj.push({type:'ripple',owner:f,x,y:GROUND,vx:f.dir*4.2,t:0,range:SLASH_WAVE_T,dmg:SLASH_WAVE_DMG,kb:2.2,hs:15,bs:10,hitl});
-    sparks(x,GROUND-6,f.alt?BM_FX_ALT:BM_FX,10); sfx('whoosh');
+  } else if(f.key==='bmoney'){   // PURPLE BLAST (v3, Nov 30 2026; was the Purple Slash): he hurls a swirling purple energy ball from his
+    // hand straight across at chest height (block it, jump it or duck it). Uses the Reaper's 'dorb' projectile; drawn from his own sheet.
+    const k=CH.bmoney.drawK||1, x=f.x+f.dir*BMS.hand[0]*k, y=f.y-BMS.hand[1]*k;
+    G.proj.push({type:'dorb',owner:f,x,y,x0:x,vx:f.dir*BM_BALL_V,t:0,dmg:BM_BALL_DMG,kb:2.2,hs:18,bs:10});
+    sparks(x,y,f.alt?BM_FX_ALT:BM_FX,10); sfx('whoosh');
   } else if(f.key==='becky'){   // LIGHTNING SPELL (Nov 30 2026; was the Coffee Mug Toss): a bolt crackles straight from her hand at chest
     // height (block it, jump it or duck it). Still the projectile type 'mug' inside the game, so the AI and hit code know it.
     const k=CH.becky.drawK||1, x=f.x+f.dir*BK_HAND[0]*k, y=f.y-BK_HAND[1]*k;
@@ -3267,19 +3261,21 @@ function superStep(f,o){
       // appears and he swings up into the saddle (close-up: Ferrari rearing), then they charge across the whole stage the way
       // he faces, his sword cutting everyone in their path once, and gallop off the edge; he reappears in purple flames
       // where he started ("returns to his normal fighting position").
-      // Super frames: 0 B-Money standing, 1 mounted in the summoning flames, 2 rearing (close-up), 3-5 galloping.
+      // v3 super frames (Nov 30 2026), all on Ferrari: 0 sword low, 1 raising it, 2 overhead with a shout (close-up), 3 charging with a
+      // rising slash, 4 slash streaking behind, 5 a big sweeping cut, 6-7 galloping with the sword out. He starts on foot (main-sheet
+      // idle0 via s.mn) until purple flames erupt and Ferrari appears under him.
       // While riding, his body is hidden and drawSuperExtras draws horse and rider at s.rx (the hits use s.rx too).
       const FX=f.alt?BM_FX_ALT:BM_FX;
       if(t<=CINE){
-        s.fr=t<26?0:t<48?1:2;
-        if(t===20) G.parts.push({type:'sfx',key:'bmoney',name:'pboom1',x:f.x-f.dir*16,y:GROUND+2,life:30,max:30,sc:1,alt:f.alt});   // flames erupt
-        if(t>=14 && t<48 && t%2===0) part(f.x-f.dir*(10+rnd()*20),GROUND-rnd()*40,(rnd()-0.5)*0.4,-1,14,FX[(t>>1)%3],rnd()<0.4?2:1,-0.03);
+        if(t<16){ s.mn='idle0'; s.fr=0; } else { s.mn=null; s.fr=t<30?0:t<44?1:2; }
+        if(t===14) G.parts.push({type:'sfx',key:'bmoney',name:'boom2',x:f.x,y:GROUND+2,life:30,max:30,sc:1,alt:f.alt});   // flames erupt, Ferrari appears
+        if(t>=10 && t<48 && t%2===0) part(f.x-f.dir*(10+rnd()*20),GROUND-rnd()*40,(rnd()-0.5)*0.4,-1,14,FX[(t>>1)%3],rnd()<0.4?2:1,-0.03);
         break;
       }
       if(u===1){ f.dir=o.x>=f.x?1:-1; s.rx=f.x; s.x0=f.x; s.hitl=[]; s.out=0; sfx('whoosh'); }
       if(s.out===0){   // charging: speeds up to FERRARI_V, flames trailing, hitting each opponent once as he reaches them
-        s.rx+=f.dir*Math.min(FERRARI_V,2+u*0.5); s.fr=-1; s.rf=3+((u>>2)%3);
-        if(u%2===0) G.parts.push({type:'sfx',key:'bmoney',name:'flame'+(u%3),x:s.rx-f.dir*44,y:GROUND-14,life:16,max:16,sc:0.9,dir:f.dir,alt:f.alt});
+        s.rx+=f.dir*Math.min(FERRARI_V,2+u*0.5); s.fr=-1; s.rf=3+((u>>2)%5);
+        if(u%2===0) part(s.rx-f.dir*(30+rnd()*20),GROUND-8-rnd()*30,-f.dir*1.5,-0.4,14,FX[u%3],2,-0.02);   // purple embers off Ferrari's flaming mane and tail
         if(G.phase==='fight') for(const e of foes(f)){
           const i=fidx(e); if(e.dead || e.state==='ko' || s.hitl.includes(i) || Math.abs(e.x-(s.rx+f.dir*20))>e.cfg.w/2+26) continue;
           s.hitl.push(i); if(untouchable(e)) continue;
@@ -3287,16 +3283,16 @@ function superStep(f,o){
           if(e.state==='block' && e.onGround && e.dir===-f.dir){ applyHit(f,e,{dmg:Math.round(SUPER_DMG.bmoney/4),kb:1,hs:14,bs:0,unblockable:true,noScale:true},s.rx,e.x,e.y-24); e.x=clampX(e.x+f.dir*24); }
           else { applyHit(f,e,{dmg:SUPER_DMG.bmoney,kb:3,hs:46,bs:0,unblockable:true,noScale:true,launch:true},s.rx,e.x,e.y-24); if(e.hp>0) knockDown(e,f.dir,3.6,-5.6); }
           f.meter=keep; sfx('superhit'); G.hitstop=Math.max(G.hitstop,5);
-          G.parts.push({type:'sfx',key:'bmoney',name:'pboom0',x:e.x,y:GROUND+2,life:18,max:18,sc:0.8,alt:f.alt});
-          G.parts.push({type:'sfx',key:'bmoney',name:'wave2',x:e.x,y:e.y-14,life:12,max:12,sc:0.8,dir:f.dir,alt:f.alt,main:true});   // the sword swing
+          G.parts.push({type:'sfx',key:'bmoney',name:'boom1',x:e.x,y:GROUND+2,life:20,max:20,sc:0.9,alt:f.alt});
+          G.parts.push({type:'sfx',key:'bmoney',name:'arc2',x:e.x,y:e.y-26,life:12,max:12,sc:0.8,dir:f.dir,alt:f.alt});   // the sword swing
           sparks(e.x,e.y-30,FX,14);
         }
         if(f.dir>0?s.rx>AW+70:s.rx<-70){ s.out=1; s.k=0; }
       } else {   // gone off the edge: he reappears where he started, facing the same way
         s.k++; s.fr=-1;
         if(s.k===16){ f.x=s.x0; f.vx=0; s.rx=null;
-          G.parts.push({type:'sfx',key:'bmoney',name:'pboom0',x:f.x,y:GROUND+2,life:18,max:18,sc:0.7,alt:f.alt}); sparks(f.x,f.y-24,FX,10); }
-        if(s.k>16) s.fr=0;
+          G.parts.push({type:'sfx',key:'bmoney',name:'boom0',x:f.x,y:GROUND+2,life:18,max:18,sc:0.8,alt:f.alt}); sparks(f.x,f.y-24,FX,10); }
+        if(s.k>16){ s.fr=0; s.mn='idle0'; }   // back on foot
         if(s.k>=30){ superLanded(f); return endSuper(f,o); }
       }
       return;
@@ -4397,7 +4393,8 @@ function updProj(){
       if(p.type==='puke'){ sparks(hx,p.y,PUKE_FX,10); G.parts.push({type:'sfx',key:'haddie',name:'splash',x:hx,y:p.y+4,life:16,max:16,sc:0.9,dir:Math.sign(p.vx),alt:p.owner.alt,main:true}); }
       if(p.type==='yap'){ sparks(hx,p.y,p.owner.alt?YAP_FX_ALT:YAP_FX,10); }
       if(p.type==='dagger'){ sparks(hx,p.y,['#fff6a8','#ffd23f','#ffffff'],10); G.parts.push({type:'sfx',key:'goblin',name:'spark1',x:hx,y:p.y+8,life:10,max:10,sc:0.45,alt:p.owner.alt}); }
-      if(p.type==='dorb'){ sparks(hx,p.y,p.owner.alt?REAP_FX_ALT:REAP_FX,14); G.parts.push({type:'sfx',key:'reaper',name:'oburst0',x:hx,y:p.y+14,life:14,max:14,sc:0.5,alt:p.owner.alt,main:true}); }
+      if(p.type==='dorb' && p.owner.key==='bmoney'){ sparks(hx,p.y,p.owner.alt?BM_FX_ALT:BM_FX,14); G.parts.push({type:'sfx',key:'bmoney',name:'oboom0',x:hx,y:p.y+16,life:16,max:16,sc:0.7,alt:p.owner.alt,main:true}); }
+      else if(p.type==='dorb'){ sparks(hx,p.y,p.owner.alt?REAP_FX_ALT:REAP_FX,14); G.parts.push({type:'sfx',key:'reaper',name:'oburst0',x:hx,y:p.y+14,life:14,max:14,sc:0.5,alt:p.owner.alt,main:true}); }
       if(p.type==='rblast'){ sparks(hx,p.y,p.owner.alt?RUNE_FX_ALT:RUNE_FX,12); G.parts.push({type:'sfx',key:'golem',name:'impact',x:hx,y:p.y,life:12,max:12,sc:0.5,alt:p.owner.alt,main:true}); }
       if(p.type==='fireball'){ sparks(hx,p.y,p.owner.alt?IMP_FX_ALT:IMP_FX,12); G.parts.push({type:'sfx',key:'imp',name:'spark1',x:hx,y:p.y+8,life:12,max:12,sc:0.45,alt:p.owner.alt}); }
       if(p.type==='slimeshot'){ sparks(hx,p.y,p.owner.alt?SLIME_FX_ALT:SLIME_FX,10); G.parts.push({type:'sfx',key:'slime',name:'splat',x:hx,y:p.y+6,life:16,max:16,sc:0.45,alt:p.owner.alt}); }
@@ -4606,6 +4603,14 @@ function drawProj(p){
     const [sx,sy,w,h,ax,ay]=DLS.spr['hand'+((p.t>>2)%3)];
     ctx.save(); ctx.translate(Math.round(p.x*2)/2,Math.round(p.y*2)/2); ctx.scale(dir*0.7,0.7);
     ctx.drawImage(sheetImg('demon',f.alt),sx,sy,w,h,-ax/2,-ay/2,w/2,h/2); ctx.restore();
+    return;
+  }
+  if(p.type==='dorb' && p.owner.key==='bmoney'){   // B-Money's Purple Blast: the ball grows as it leaves his hand, its tail streaming behind
+    if(!bmReady) return;
+    const nm='orb'+Math.min(2,p.t>>2), [sx,sy,w,h,ax,ay]=BMS.spr[nm], dir=Math.sign(p.vx)||1;
+    ctx.save(); ctx.translate(Math.round(p.x*2)/2,Math.round(p.y*2)/2); ctx.scale(dir,1);
+    ctx.drawImage(sheetImg('bmoney',p.owner.alt),sx,sy,w,h,-ax/2,-ay/2,w/2,h/2); ctx.restore();
+    if(p.t%3===0) part(p.x-dir*(10+rnd()*14),p.y+(rnd()-0.5)*8,-p.vx*0.1,(rnd()-0.5)*0.4,12,(p.owner.alt?BM_FX_ALT:BM_FX)[p.t%3],1,0);
     return;
   }
   if(p.type==='dorb' && rpReady){   // the Dark Orb: forms in his hand, then streaks with its purple trail
@@ -4971,7 +4976,7 @@ function drawVSMulti(){   // 2v2 / free-for-all intro: every fighter's card in a
 const VS_LEN=156, VS_SLAM=26;
 const PORT={}; for(const [k,src] of Object.entries(window.PORTRAITS)){ const im=new Image(); im.src=src; PORT[k]=im; }
 const CARD={}; for(const [k,src] of Object.entries(window.CARDS)){ const im=new Image(); im.src=src; CARD[k]=im; }
-const SPECIAL_NAME={reaper:'DARK ORB',ac:'SWORD SLASH',brick:'QUAKE SLAM',becky:'LIGHTNING SPELL',volt:'HYPER SPRINT',bmoney:'PURPLE SLASH',winston:'BONE THROW',haddie:'PROJECTILE PUKE',harper:'YAP',slime:'SLIME SHOT',imp:'FIREBALL',goblin:'DAGGER TOSS',skeleton:'SWORD SLASH',orc:'SHOULDER CHARGE',troll:'STOMP',ogre:'SHOULDER HIT',golem:'RUNIC BLAST',demon:'SOUL GRASP',dragon:'TAIL SWEEP',forgotten:'VOID GRASP',raven:'SHADOW RUSH'};
+const SPECIAL_NAME={reaper:'DARK ORB',ac:'SWORD SLASH',brick:'QUAKE SLAM',becky:'LIGHTNING SPELL',volt:'HYPER SPRINT',bmoney:'PURPLE BLAST',winston:'BONE THROW',haddie:'PROJECTILE PUKE',harper:'YAP',slime:'SLIME SHOT',imp:'FIREBALL',goblin:'DAGGER TOSS',skeleton:'SWORD SLASH',orc:'SHOULDER CHARGE',troll:'STOMP',ogre:'SHOULDER HIT',golem:'RUNIC BLAST',demon:'SOUL GRASP',dragon:'TAIL SWEEP',forgotten:'VOID GRASP',raven:'SHADOW RUSH'};
 function vsSkip(){ if(G.mode==='play' && G.phase==='vs' && !NET.active && G.pt<VS_LEN-14) G.pt=VS_LEN-14; }
 function drawVS(){
   const t=G.pt, [a,b]=G.f, C=W/2, PS=112, top=16;
