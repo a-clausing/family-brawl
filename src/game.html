@@ -1768,7 +1768,7 @@ function buildGym(){
 //  HOUSE_H1: backdrop height in screen units at camera zoom 1 (smaller = fighters look bigger next to the house).
 //  HOUSE_ZPOW: how much the backdrop follows the camera zoom (0 = not at all, 1 = same as the fighters).
 const HOUSEIMG=new Image(); let houseReady=false; const MULTI_FLOOR_ROW=0.93, HOUSE_H1=246, HOUSE_ZPOW=0.5;
-HOUSEIMG.onload=()=>{ houseReady=true; }; if(window.HOUSE_BG) HOUSEIMG.src=window.HOUSE_BG;
+HOUSEIMG.onload=()=>{ houseReady=true; }; if(window.HOUSE_BG) artSrc(HOUSEIMG,window.HOUSE_BG);
 function drawHouseBg(cam){ drawPicBg(HOUSEIMG,MULTI_FLOOR_ROW,HOUSE_H1,cam); }
 // One-picture arena drawn like the house: a far layer that pans and zooms less than the fighters.
 // row: fraction of the picture's height where the feet go; h1: picture height on screen at zoom 1.
@@ -1787,7 +1787,7 @@ function drawPicBg(IMG,row,h1,cam){
 const PIC_H1=230, PICIMG={};
 function picImg(k){
   const P=window.ARENA_PICS&&window.ARENA_PICS[k]; if(!P) return null;
-  if(!PICIMG[k]){ const im=new Image(); im.src=P.src; PICIMG[k]=im; }
+  if(!PICIMG[k]){ const im=new Image(); artSrc(im,P.src); PICIMG[k]=im; }
   const im=PICIMG[k]; return im.complete&&im.naturalWidth?im:null;
 }
 /* ---------------- Arenas ----------------
@@ -1822,7 +1822,7 @@ const LAYERED={
 const LIMG={}; let ARENA_DRIFT=0;
 function layImgs(st){
   const A=LAYERED[st], D=A&&window[A.v]; if(!D) return null;
-  if(!LIMG[st]){ LIMG[st]={}; for(const [k] of LAY_P){ const im=new Image(); im.src=D[k].src; LIMG[st][k]=im; } }
+  if(!LIMG[st]){ LIMG[st]={}; for(const [k] of LAY_P){ const im=new Image(); artSrc(im,D[k].src); LIMG[st][k]=im; } }
   const I=LIMG[st]; return LAY_P.every(([k])=>I[k].complete&&I[k].naturalWidth)?I:null;
 }
 /* Ooze Caverns motion (Alex, Nov 26 2026: "slime pools ooze and the slime bubbles float up"). Visual only, so it may use
@@ -2127,7 +2127,7 @@ function buildGymMulti(){
   const g=GYMM.getContext('2d'); g.fillStyle='#14121c'; g.fillRect(0,0,GYMM.width,GYMM.height);
   g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(IMG,x0*2,(y0-GYMM_Y)*2,wd*2,hd*2);
 }
-GYMIMG.onload=()=>{ gymReady=true; buildGym(); }; GYMIMG.src=window.GYM_BG;
+GYMIMG.onload=()=>{ gymReady=true; buildGym(); }; artSrc(GYMIMG,window.GYM_BG);
 
 /* ---------------- Audio ----------------
    Everything is synthesized with Web Audio (no sound files): sound effects go through a short room reverb,
@@ -4920,9 +4920,19 @@ const ART_DEPS={};   // art one fighter borrows from another (none since the Rea
 const artOn={};
 function loadArt(k){
   if(!k||artOn[k]||!SHEETS[k]) return; artOn[k]=true;
-  const im=SHEETS[k].img(), S=SHEETS[k].S(); if(S&&!im.src) im.src=S.src;
-  for(const d of [k,...(ART_DEPS[k]||[])]) if(SUPIMG[d]&&!SUPIMG[d].src) SUPIMG[d].src=SUPERS[d].src;
-  for(const [T,src] of [[PORT,window.PORTRAITS],[CARD,window.CARDS]]) for(const n of [k,k+'_alt']) if(T[n]&&!T[n].src) T[n].src=src[n];
+  const im=SHEETS[k].img(), S=SHEETS[k].S(); if(S&&!im.src) artSrc(im,S.src);
+  for(const d of [k,...(ART_DEPS[k]||[])]) if(SUPIMG[d]&&!SUPIMG[d].src) artSrc(SUPIMG[d],SUPERS[d].src);
+  for(const [T,src] of [[PORT,window.PORTRAITS],[CARD,window.CARDS]]) for(const n of [k,k+'_alt']) if(T[n]&&!T[n].src) artSrc(T[n],src[n]);
+}
+/* Bad Wi-Fi (Dec 2026, Alex: "glitchy at times… in solo on bad WiFi too"). A picture whose download failed used to
+   stay missing for the rest of the session (that fighter or arena never drawn). artSrc tries again after 1, 2, 4… s
+   (at most 15 s apart) until it arrives. Pictures put in the page itself (tests, the claude.ai copy) never fail. */
+function artSrc(im,src){
+  if(!src) return; im._src=src; im._n=0; im.src=src;
+  if(im._retry) return; im._retry=true;
+  im.addEventListener('error',()=>{ const s=im._src; if(!s||s.startsWith('data:')) return;
+    const n=++im._n, t=Math.min(15000,500<<Math.min(n,5));
+    setTimeout(()=>{ if(im._src===s) im.src=s+(s.includes('?')?'&':'?')+'r='+n; },t); });   // the same picture is still wanted
 }
 const imgIn=im=>!!(im&&im.complete&&im.naturalWidth);
 function artIn(k){   // everything a fight with this fighter draws
@@ -4971,7 +4981,7 @@ function drawVS(){
 
 /* ---------------- Fighter select: portraits, hero panel, pick badges ---------------- */
 const FC={reaper:'#b05cff',ac:'#3b7cff',brick:'#e0402a',becky:'#4cc93a',volt:'#ffd400',bmoney:'#a24dff',winston:'#3fa9ff',haddie:'#ff3b3b',harper:'#ff2fa0',slime:'#7ee01f',imp:'#ff5a1f',goblin:'#9bd12a',skeleton:'#3fd0ff',orc:'#e0402a',troll:'#3fd04a',ogre:'#ff7a1f',golem:'#b05cff',demon:'#ff3b3b',dragon:'#ff8a1f',forgotten:'#b05cff',raven:'#9b3dff'};
-document.querySelectorAll('.pick .tport').forEach(im=>{ im.src=window.CARDS[im.dataset.port]; });
+document.querySelectorAll('.pick .tport').forEach(im=>{ artSrc(im,window.CARDS[im.dataset.port]); });
 // Fighter pages (Family, Monsters): arrows or a sideways swipe flip between them
 const PAGES=[...document.querySelectorAll('#pagerTrack .picks')]; let fsPage=0;
 function showPage(i,anim=true){
@@ -5026,7 +5036,7 @@ function statStars(k){
 function renderHero(){
   const k=G.pick, b=document.querySelector(`.pick[data-c="${k}"]`);
   document.querySelector('.fs-hero').style.setProperty('--fc',FC[k]);
-  document.getElementById('heroPort').src=window.CARDS[k]; loadArt(k);
+  artSrc(document.getElementById('heroPort'),window.CARDS[k]); loadArt(k);
   document.getElementById('heroName').textContent=CH[k].name.toUpperCase();
   document.getElementById('heroStats').innerHTML=statStars(k);
   document.getElementById('heroSup').textContent=SUPER_NAME[k];
@@ -5452,6 +5462,31 @@ async function checkUpdate(){
 }
 setTimeout(checkUpdate,1200);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpdate(); });
+/* Art on the phone (Dec 2026, bad Wi-Fi). sw.js keeps every picture once downloaded. While the player is on a menu,
+   artFill quietly downloads the pictures not kept yet, one at a time (about 20 MB the first time, the same as the whole
+   page used to be), so later fights, fighters and arenas never wait on the connection. It pauses during fights and
+   online rooms, stops on Data Saver, and gives up for this session after a few failures in a row. */
+let artTodo=null, artFails=0;
+async function artFill(){
+  const sw=navigator.serviceWorker; if(!sw||!sw.controller||artFails>=5) return;
+  if(updBusy()||document.hidden){ setTimeout(artFill,3000); return; }
+  if(!artTodo){
+    artTodo=(window.ART_URLS||[]).slice();
+    sw.controller.postMessage({keep:artTodo});   // forget pictures from older versions
+    try{ const c=await caches.open('fb-art-1'); const have=new Set((await c.keys()).map(r=>r.url));
+      artTodo=artTodo.filter(a=>!have.has(new URL(a,location.href).href)); }catch(e){}
+  }
+  const a=artTodo.shift(); if(!a) return;
+  try{ const r=await fetch(a); if(!r.ok) throw 0; await r.blob(); artFails=0; }catch(e){ artFails++; artTodo.push(a); }
+  setTimeout(artFill,artFails?4000*artFails:150);
+}
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && (window.ART_URLS||[]).length){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+    if(navigator.connection&&navigator.connection.saveData) return;
+    const go=()=>setTimeout(artFill,4000);
+    if(navigator.serviceWorker.controller) go(); else navigator.serviceWorker.addEventListener('controllerchange',go,{once:true});
+  }).catch(()=>{});
+}
 function nextSlot(){ for(let s=1;s<=3;s++) if(!NET.conns.some(y=>y.slot===s)) return s; return -1; }
 function dropGuest(x){ NET.conns=NET.conns.filter(y=>y!==x); setTimeout(()=>{ try{ x.c.close&&x.c.close(); const f=x.c.peer&&!NET.conns.some(y=>y.c.peer===x.c.peer)&&NET.fastBy[x.c.peer]; f&&f.close(); }catch(e){} },300); lobbyUpdate(); }
 function guestLeft(x){

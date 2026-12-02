@@ -160,7 +160,11 @@ def art_script(inline=False):
     """JavaScript that sets up window.AC_SHEET…, SUPERS, CARDS, PORTRAITS, ARENA_PICS and the arena variables.
     inline=True puts every picture in the page as a data URI (tests, the claude.ai copy); otherwise each "src" is
     the file's address and the game fetches it when needed."""
-    ref = _uri if inline else _url
+    urls = []
+    def ref(p):
+        if inline:
+            return _uri(p)
+        urls.append(_url(p)); return urls[-1]
     js = lambda v: json.dumps(v, separators=(',', ':'))
     L = ['window.SUPERS={};window.CARDS={};window.PORTRAITS={};window.ARENA_PICS={};']
     for k in fighter_keys():
@@ -186,4 +190,6 @@ def art_script(inline=False):
             L.append(f'ARENA_PICS[{js(k)}]={js(v)};')
         else:
             L.append(f'window.{a["var"]}={js(ref(_find(folder, "picture")))};')
+    # every picture's address, so the game can keep them all on the phone (its art cache, sw.js); none when inline
+    L.append(f'window.ART_URLS={js(urls)};')
     return '\n'.join(L)
