@@ -1,4 +1,4 @@
-# Copy B-Money high-detail (becky.json from pack.py) into fighters/bmoney/; then run tools/build.py from the repo root.
+# Copy B-Money high-detail (bmoney.json from pack.py) into fighters/bmoney/; then run tools/build.py from the repo root.
 import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
 from artfiles import save_fighter   # writes fighters/<key>/ (see tools/artfiles.py)
