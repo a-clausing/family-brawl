@@ -1,7 +1,10 @@
 """Slime Arena: cut Alex's layers (art/originals/slime-arena/) off their screen colour and pack them
-into src/assets/slime-arena.js as WebP data URLs, with the row each layer's base sits on.
+into arenas/slime/ as WebP pictures (arena.json has the row each layer's base sits on.
 Run from the repo root: python3 tools/arena/slime_arena.py"""
 import base64, io, json, numpy as np
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from artfiles import save_arena   # writes arenas/<key>/ (see tools/artfiles.py)
 from PIL import Image
 
 SRC = 'art/originals/slime-arena/'
@@ -53,4 +56,4 @@ for k, f in FILES.items():
     meta[k] = {'src': url, 'w': cut.width, 'h': cut.height, 'base': round((base - top) * k2, 1)}
     cut.save('art/derived/slime-arena-%s.png' % k)
     print(k, 'key', key.round(), 'top', top, 'base', base, '->', meta[k]['w'], meta[k]['h'], meta[k]['base'], n)
-open('src/assets/slime-arena.js', 'w').write('window.SLIME_ARENA=' + json.dumps(meta, separators=(',', ':')) + ';\n')
+save_arena('slime', 'layers', meta, var='SLIME_ARENA')

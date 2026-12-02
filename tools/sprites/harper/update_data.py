@@ -1,16 +1,8 @@
-# Copy Harper's packed sprites (hp.json, written by pack.py) into the game's asset files.
+# Copy Harper's packed sprites, card and face (hp.json, written by pack.py) into fighters/harper/.
 # Run from this folder after pack.py, then run tools/build.py from the repo root.
-import json, os
-A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../src/assets/')
-HP = json.load(open('hp.json'))
-open(A + 'harper-sheet.js', 'w').write('window.HP_SHEET=' + json.dumps(HP['main']) + ';')
-
-def put(fname, var, items):   # add or replace keys in a window.X={...}; asset file
-    s = open(A + fname).read(); d = json.loads(s[s.index('{'):s.rindex('}') + 1])
-    d.update(items)
-    open(A + fname, 'w').write(f'window.{var}=' + json.dumps(d, separators=(',', ':')) + ';')
-
-put('supers.js', 'SUPERS', {'harper': HP['super']})
-put('cards.js', 'CARDS', {'harper': HP['card'], 'harper_alt': HP['card_alt']})
-put('portraits.js', 'PORTRAITS', {'harper': HP['face'], 'harper_alt': HP['face_alt']})
+import json, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
+from artfiles import save_fighter   # writes fighters/<key>/ (see tools/artfiles.py)
+D = json.load(open('hp.json'))
+save_fighter('harper', sheet=D['main'], super_=D['super'], card=D['card'], card_mirror=D['card_alt'], face=D['face'], face_mirror=D['face_alt'])
 print('ok')

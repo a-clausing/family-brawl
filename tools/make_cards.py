@@ -1,13 +1,14 @@
 # Cut the fighter cards from Alex's card sheet (art/originals/fighter-cards.png, 4 x 2 cards on black)
-# and write them into src/assets/cards.js, with an alternate-color version of each for mirror matches.
+# and write them into fighters/<key>/card.jpg, with an alternate-color version of each for mirror matches.
 # Run from the repo root: python3 tools/make_cards.py   (then python3 tools/build.py)
-import numpy as np, io, base64, json, os
+import numpy as np, io, base64, json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from artfiles import save_fighter
 from PIL import Image
 from scipy import ndimage as nd
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SHEET = os.path.join(ROOT, 'art/originals/fighter-cards.png')
-OUTJS = os.path.join(ROOT, 'src/assets/cards.js')
 REMOVED = {'brick', 'volt'}   # on the sheet but taken out of the game (Nov 20 2026)
 NEWCARD = {'bmoney', 'ac', 'becky'}   # have a newer single card made with tools/make_card.py (B-Money v2, Nov 21 2026): don't overwrite
 ORDER = [['ac', 'brick', 'becky', 'volt'], ['bmoney', 'winston', 'haddie', 'harper']]   # as laid out on the sheet
@@ -49,16 +50,14 @@ def enc(img, q=82):
 if __name__ == '__main__':
     im = Image.open(SHEET).convert('RGB'); a = np.asarray(im).astype(int)
     boxes = find_cards(a); keys = ORDER[0] + ORDER[1]
-    s = open(OUTJS).read(); cards = json.loads(s[s.index('{'):s.rindex('}') + 1])
     for key, (y0, x0, y1, x1) in zip(keys, boxes):
         if key in REMOVED or key in NEWCARD: continue
         c = im.crop((x0, y0, x1, y1)).resize((W, H), Image.LANCZOS)
-        cards[key] = enc(c); cards[key + '_alt'] = enc(alt(c, key))
-    open(OUTJS, 'w').write('window.CARDS=' + json.dumps(cards, separators=(',', ':')) + ';')
+        save_fighter(key, card=enc(c), card_mirror=enc(alt(c, key)))   # card.jpg, card-mirror.jpg
     # preview: each card next to its mirror-match version
     pv = Image.new('RGB', (W * 4, H * 2))
     for i, key in enumerate(keys):
         y0, x0, y1, x1 = boxes[i]; c = im.crop((x0, y0, x1, y1)).resize((W // 2, H // 2), Image.LANCZOS)
         pv.paste(c, ((i % 4) * W, (i // 4) * H)); pv.paste(alt(c, key), ((i % 4) * W + W // 2, (i // 4) * H))
     pv.save(os.path.join(ROOT, 'art/derived/cards_preview.png'))
-    print('wrote', len(keys), 'cards (+ alternate colors) to', os.path.relpath(OUTJS, ROOT), f'{os.path.getsize(OUTJS) // 1024} KB')
+    print('wrote the cards (+ alternate colors) into fighters/<key>/')

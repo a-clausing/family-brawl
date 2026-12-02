@@ -606,34 +606,7 @@ details.howto summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:
 </div>
 
 <script>
-@@asset:gym-backdrop.js@@
-@@asset:house-backdrop.js@@
-@@asset:slime-arena.js@@
-@@asset:imp-arena.js@@
-@@asset:goblin-arena.js@@
-@@asset:arenas.js@@
-@@asset:becky-sheet.js@@
-@@asset:portraits.js@@
-@@asset:cards.js@@
-@@asset:supers.js@@
-@@asset:bmoney-sheet.js@@
-@@asset:winston-sheet.js@@
-@@asset:haddie-sheet.js@@
-@@asset:harper-sheet.js@@
-@@asset:slime-sheet.js@@
-@@asset:imp-sheet.js@@
-@@asset:goblin-sheet.js@@
-@@asset:skeleton-sheet.js@@
-@@asset:orc-sheet.js@@
-@@asset:troll-sheet.js@@
-@@asset:ogre-sheet.js@@
-@@asset:golem-sheet.js@@
-@@asset:demon-sheet.js@@
-@@asset:dragon-sheet.js@@
-@@asset:forgotten-sheet.js@@
-@@asset:raven-sheet.js@@
-@@asset:reaper-sheet.js@@
-@@asset:ac-sheet.js@@
+@@art@@
 </script>
 <script>
 (() => {
@@ -1003,6 +976,7 @@ const BW = 150, BH = 112, OX = 75, OY = 98;
 const blankIn = () => ({left:false,right:false,up:false,down:false,punch:false,kick:false,special:false,block:false,super:false});
 
 function mkF(key, side, cpu){
+  loadArt(key);
   return { team:side, stocks:0, dead:false, elim:false, out:false, respawnT:0, outT:0, lastAtt:-1, cfg:CH[key], key, side, cpu, x:side?AW/2+60:AW/2-60, y:GROUND, vx:0, vy:0, dir:side?-1:1,
     hp:200, shp:200, lagT:0, meter:40, stood:false, state:'idle', anim:0, move:null, mf:0, mhit:false, moveId:0,
     stun:0, bstun:0, onGround:true, landT:10, flash:0, combo:0, wins:0,
@@ -1211,7 +1185,7 @@ function blit(g,f,x,y){
 
 /* ---------------- AC sprite sheet (frames cut from the reference sheet, drawn at 2x detail) ---------------- */
 const ACS=window.AC_SHEET, ACIMG=new Image(); let acReady=false;
-ACIMG.onload=()=>{ acReady=true; }; ACIMG.src=ACS.src;
+ACIMG.onload=()=>{ acReady=true; };   // the picture itself is fetched by loadArt('ac')
 const acFlash=mk(420,300), acFlashG=acFlash.getContext('2d');
 function brAttackFrame(f){
   const m=f.cfg.moves[f.move], k=f.mf, st=m.st, ac=m.ac, rc=m.rc;
@@ -1290,7 +1264,6 @@ function makeAlt(key,img,test,shift,boost=1,store=ALT){
   }catch(e){}
 }
 BKIMG.onload=()=>{ bkReady=true; makeAlt('becky',BKIMG,(h,s)=>h>=70&&h<=170&&s>0.22,232,1.45); };
-BKIMG.src=BKS.src;
 ACIMG.addEventListener('load',()=>makeAlt('ac',ACIMG,(h,s)=>h>=190&&h<=255&&s>0.3,150));
 function bkAttackFrame(f){   // Becky v3 art (Alex's game-ready package, Nov 2026)
   const m=f.cfg.moves[f.move], k=f.mf, st=m.st, ac=m.ac, rc=m.rc;
@@ -1334,7 +1307,7 @@ const SUPERS=window.SUPERS, SUPIMG={}, ALT_S={}, supReady={};
 const ALT_RULES={reaper:[(h,s)=>h>=262&&h<=330&&s>0.3,70,1],raven:[(h,s)=>h>=262&&h<=320&&s>0.3,120,1],forgotten:[(h,s)=>h>=265&&h<=330&&s>0.35,120,1],dragon:[(h,s)=>h>=12&&h<=50&&s>0.5,190,1],demon:[(h,s)=>(h>=330||h<=25)&&s>0.45,200,1],golem:[(h,s)=>h>=265&&h<=320&&s>0.4,150,1],ogre:[(h,s)=>h>=18&&h<=42&&s>0.62,200,1],troll:[(h,s)=>h>=12&&h<=45&&s>0.5,250,1],orc:[(h,s)=>(h>=340||h<=20)&&s>0.4,210,1],skeleton:[(h,s)=>h>=265&&h<=350&&s>0.2,180,1],goblin:[(h,s)=>h>=45&&h<=82&&s>0.35,170,1],ac:[(h,s)=>h>=190&&h<=255&&s>0.3,150,1],brick:[(h,s)=>(h>=345||h<=22)&&s>0.5,205,1],
   becky:[(h,s)=>h>=70&&h<=170&&s>0.22,232,1.45],volt:[(h,s)=>h>=38&&h<=70&&s>0.4,150,1],bmoney:[(h,s)=>h>=255&&h<=315&&s>0.3,240,1],winston:[(h,s)=>h>=185&&h<=240&&s>0.3,178,1],haddie:[(h,s)=>(h>=340||h<=15)&&s>0.45,205,1],harper:[(h,s)=>h>=295&&h<=345&&s>0.4,170,1],imp:[(h,s)=>(h<=16||h>=340)&&s>0.45,210,1],slime:[(h,s)=>h>=55&&h<=140&&s>0.3,180,1]};
 for(const k of Object.keys(SUPERS)){ const im=new Image(); SUPIMG[k]=im; if(SUPERS[k].hd) im._k=SUPERS[k].hd;
-  im.onload=()=>{ supReady[k]=true; const r=ALT_RULES[k]; if(r) makeAlt(k,im,r[0],r[1],r[2],ALT_S); }; im.src=SUPERS[k].src; }
+  im.onload=()=>{ supReady[k]=true; const r=ALT_RULES[k]; if(r) makeAlt(k,im,r[0],r[1],r[2],ALT_S); }; }   // fetched by loadArt
 const supImg=(k,alt)=>alt>=2?(PALS_S[alt]&&PALS_S[alt][k]||SUPIMG[k]):((alt&&ALT_S[k])||SUPIMG[k]);
 function drawSup(key,alt,name,x,y,dir,sc=1,alpha=1,rot=0){
   if(!supReady[key]) return; const s=SUPERS[key].spr[name]; if(!s) return;
@@ -1344,7 +1317,6 @@ function drawSup(key,alt,name,x,y,dir,sc=1,alpha=1,rot=0){
 }
 const BMS=window.BM_SHEET, BMIMG=new Image(); let bmReady=false;
 BMIMG.onload=()=>{ bmReady=true; makeAlt('bmoney',BMIMG,(h,s)=>h>=255&&h<=315&&s>0.3,240); };
-BMIMG.src=BMS.src;
 function bmFrame(f){
   const key=f.state+(f.move||'');
   if(f.vS!==key){ f.vS=key; f.vA=f.anim; }
@@ -1383,49 +1355,34 @@ function bmFrame(f){
 }
 const WNS=window.WN_SHEET, WNIMG=new Image(); let wnReady=false;
 WNIMG.onload=()=>{ wnReady=true; makeAlt('winston',WNIMG,(h,s)=>h>=185&&h<=240&&s>0.3,178); };
-WNIMG.src=WNS.src;
 const HDS=window.HD_SHEET, HDIMG=new Image(); let hdReady=false;
 HDIMG.onload=()=>{ hdReady=true; makeAlt('haddie',HDIMG,(h,s)=>(h>=340||h<=15)&&s>0.45,205); };
-HDIMG.src=HDS.src;
 const HPS=window.HP_SHEET, HPIMG=new Image(); let hpReady=false;
 HPIMG.onload=()=>{ hpReady=true; makeAlt('harper',HPIMG,(h,s)=>h>=295&&h<=345&&s>0.4,170); };
-HPIMG.src=HPS.src;
 const SLS=window.SL_SHEET, SLIMG=new Image(); let slReady=false;   // Slime v2: the standard sprite-sheet layout (stdFrame)
 SLIMG.onload=()=>{ slReady=true; makeAlt('slime',SLIMG,(h,s)=>h>=55&&h<=140&&s>0.3,180); };
-SLIMG.src=SLS.src;
 const GBS=window.GB_SHEET, GBIMG=new Image(); let gbReady=false;
 GBIMG.onload=()=>{ gbReady=true; makeAlt('goblin',GBIMG,(h,s)=>h>=45&&h<=82&&s>0.35,170); };
-GBIMG.src=GBS.src;
 const SKS=window.SK_SHEET, SKIMG=new Image(); let skReady=false;   // Skeleton Warrior: standard sprite-sheet layout (stdFrame)
 SKIMG.onload=()=>{ skReady=true; makeAlt('skeleton',SKIMG,(h,s)=>h>=265&&h<=350&&s>0.2,180); };   // mirror match: purple armor -> green
-SKIMG.src=SKS.src;
 const ORS=window.OR_SHEET, ORIMG=new Image(); let orReady=false;   // Orc Brute: standard sprite-sheet layout (stdFrame), 7 special frames
 ORIMG.onload=()=>{ orReady=true; makeAlt('orc',ORIMG,(h,s)=>(h>=340||h<=20)&&s>0.4,210); };   // mirror match: red loincloth -> blue
-ORIMG.src=ORS.src;
 const TRS=window.TR_SHEET, TRIMG=new Image(); let trReady=false;   // Cave Troll: standard sprite-sheet layout (stdFrame)
 TRIMG.onload=()=>{ trReady=true; makeAlt('troll',TRIMG,(h,s)=>h>=12&&h<=45&&s>0.5,250); };   // mirror match: brown leather and fur -> purple
-TRIMG.src=TRS.src;
 const OGS=window.OG_SHEET, OGIMG=new Image(); let ogReady=false;   // Iron Ogre: standard sprite-sheet layout (stdFrame)
 OGIMG.onload=()=>{ ogReady=true; makeAlt('ogre',OGIMG,(h,s)=>h>=18&&h<=42&&s>0.62,200); };   // mirror match: brass and orange leather -> blue
-OGIMG.src=OGS.src;
 const GMS=window.GM_SHEET, GMIMG=new Image(); let gmReady=false;   // Runic Golem: standard sprite-sheet layout (stdFrame)
 GMIMG.onload=()=>{ gmReady=true; makeAlt('golem',GMIMG,(h,s)=>h>=265&&h<=320&&s>0.4,150); };   // mirror match: purple runes -> green
-GMIMG.src=GMS.src;
 const DLS=window.DL_SHEET, DLIMG=new Image(); let dlReady=false;   // Demon Lord: standard sprite-sheet layout (stdFrame)
 DLIMG.onload=()=>{ dlReady=true; makeAlt('demon',DLIMG,(h,s)=>(h>=330||h<=25)&&s>0.45,200); };   // mirror match: crimson and hellfire -> blue
-DLIMG.src=DLS.src;
 const DRS=window.DR_SHEET, DRIMG=new Image(); let drReady=false;   // Ancient Dragon: standard sprite-sheet layout (stdFrame)
 DRIMG.onload=()=>{ drReady=true; makeAlt('dragon',DRIMG,(h,s)=>h>=12&&h<=50&&s>0.5,190); };   // mirror match: orange scales, wings and fire -> blue
-DRIMG.src=DRS.src;
 const FOS=window.FO_SHEET, FOIMG=new Image(); let foReady=false;   // The Forgotten One: standard sprite-sheet layout (stdFrame)
 FOIMG.onload=()=>{ foReady=true; makeAlt('forgotten',FOIMG,(h,s)=>h>=265&&h<=330&&s>0.35,120); };   // mirror match: purple -> olive gold
-FOIMG.src=FOS.src;
 const RVS=window.RV_SHEET, RVIMG=new Image(); let rvReady=false;   // Raven Boy & Shadow Pup: standard sprite-sheet layout (stdFrame)
 RVIMG.onload=()=>{ rvReady=true; makeAlt('raven',RVIMG,(h,s)=>h>=262&&h<=320&&s>0.3,120); };   // mirror match: raven purple -> gold
-RVIMG.src=RVS.src;
 const RPS=window.RP_SHEET, RPIMG=new Image(); let rpReady=false;   // Reaper: standard sprite-sheet layout (stdFrame)
 RPIMG.onload=()=>{ rpReady=true; makeAlt('reaper',RPIMG,(h,s)=>h>=262&&h<=330&&s>0.3,70); };   // mirror match: purple -> crimson
-RPIMG.src=RPS.src;
 function gobFrame(f){   // Goblin v1 art (unused since v2 uses stdFrame; kept for reference): idle 0-5, walk 0-6, jump 0-7, duck 0-4, roll 0-6, block 0-5, punch 0-5, kick 0-6, hit 0-6, down 0-5, getup 0-3, win 0-4, special 0-8
   const key=f.state+(f.move||'');
   if(f.vS!==key){ f.vS=key; f.vA=f.anim; }
@@ -1460,7 +1417,6 @@ function gobFrame(f){   // Goblin v1 art (unused since v2 uses stdFrame; kept fo
 }
 const IMS=window.IM_SHEET, IMIMG=new Image(); let imReady=false;
 IMIMG.onload=()=>{ imReady=true; makeAlt('imp',IMIMG,(h,s)=>(h<=16||h>=340)&&s>0.45,210); };
-IMIMG.src=IMS.src;
 // Small dogs (Haddie, Harper): idle, walk/run, jump, bite, swipe, launch, hit, down, getup, special
 const NFR={};
 function nFrames(f,nm){ const k=f.key+nm; if(NFR[k]) return NFR[k]; const spr=SHEETS[f.key].S().spr; let n=0; while(spr[nm+n]) n++; return NFR[k]=n||1; }   // how many frames a sheet has for an animation (the Goblin walks in 9)
@@ -2461,6 +2417,7 @@ function newMatch(){
 function startRound(){
   G.f.forEach((f,i)=>{ Object.assign(f,{x:i?AW/2+60:AW/2-60,y:GROUND,vx:0,vy:0,dir:i?-1:1,hp:MAXHP,shp:MAXHP,lagT:0,meter:40,stood:false,state:'idle',
     move:null,mf:0,mhit:false,stun:0,bstun:0,onGround:true,landT:10,flash:0,combo:0,bandOut:false,sprint:null,impactT:0,ib:null,armorCD:0,sup:null,superArmor:false,kd:null,inv:0,held:false,thr:null,lastBlk:undefined,roll:null,skillCD:0,poison:null}); f.ai.cool=20; f.ai.holdT=0; f.ai.holds={}; });
+  arenaArt(G.stage); vsHold=0;
   G.cine=null; G.proj=[]; G.parts=[]; G.timer=60; G.ft=0; G.phase='intro'; G.pt=0; G.winner=null; G.combo=null; G.slow=0; G.hitstop=0; G.kofeed=null;
   if(G.multi) G.f.forEach((f,i)=>{ f.x=spawnX(i); f.dir=f.x<AW/2?1:-1; Object.assign(f,{stocks:G.rules.stocks||3,dead:false,elim:false,out:false,respawnT:0,outT:0,lastAtt:-1}); });
 }
@@ -4443,6 +4400,7 @@ function step(){
   if(G.phase==='vs'){
     if(G.pt===6||G.pt===12) sfx('slide');
     if(G.pt===VS_SLAM){ sfx('vs'); G.shake=Math.max(G.shake,6); }
+    if(G.pt>=VS_LEN-14 && !NET.active && vsHold<VS_HOLD && !fightArtIn()){ G.pt=VS_LEN-15; vsHold++; }   // still fetching art: hold the VS screen (before the cards leave)
     if(G.pt>=VS_LEN){ G.phase='intro'; G.pt=0; }
   } else if(G.phase==='intro'){
     if(G.pt===20) sfx('round');
@@ -4507,6 +4465,7 @@ function stepMulti(){
   if(G.phase==='vs'){
     if(G.pt===6||G.pt===12) sfx('slide');
     if(G.pt===VS_SLAM){ sfx('vs'); G.shake=Math.max(G.shake,6); }
+    if(G.pt>=VS_LEN-14 && !NET.active && vsHold<VS_HOLD && !fightArtIn()){ G.pt=VS_LEN-15; vsHold++; }   // still fetching art: hold the VS screen (before the cards leave)
     if(G.pt>=VS_LEN){ G.phase='intro'; G.pt=0; }
   } else if(G.phase==='intro'){
     if(G.pt===20) sfx('round');
@@ -4971,11 +4930,34 @@ function drawVSMulti(){   // 2v2 / free-for-all intro: every fighter's card in a
     x+=w+gap; if(G.teams && arr[i+1] && arr[i+1].team!==f.team){ if(t>=VS_SLAM&&leave<1) txt('VS',x-gap/2+vsW/2,y+CH_/2-8,16,'#ffd23f'); x+=vsW; }
   });
   if(leave<1 && t>VS_SLAM){ ctx.save(); ctx.globalAlpha=1-leave; txt(fightLabel(),W/2,6,8,'#ffd23f'); txt(`${G.rules.stocks||3} ${(G.rules.stocks||3)===1?'LIFE':'LIVES'} EACH`,W/2,H-16,8,'#ffffff'); ctx.restore(); }
-  if(!NET.active && t>40 && t<VS_LEN-14 && (t>>4)%2) txt('TAP TO SKIP',W-60,H-16,8,'#a99fbf');
+  if(!NET.active && t>40 && t<VS_LEN-14 && (t>>4)%2) txt(vsHold?'LOADING...':'TAP TO SKIP',W-60,H-16,8,'#a99fbf');
 }
 const VS_LEN=156, VS_SLAM=26;
-const PORT={}; for(const [k,src] of Object.entries(window.PORTRAITS)){ const im=new Image(); im.src=src; PORT[k]=im; }
-const CARD={}; for(const [k,src] of Object.entries(window.CARDS)){ const im=new Image(); im.src=src; CARD[k]=im; }
+const PORT={}; for(const k of Object.keys(window.PORTRAITS)) PORT[k]=new Image();
+const CARD={}; for(const k of Object.keys(window.CARDS)) CARD[k]=new Image();
+/* ---------------- Loading art (Dec 2026) ----------------
+   Each fighter's pictures are separate files (fighters/<key>/, arenas/<key>/; see tools/artfiles.py) and only the
+   small frame lists are in the page. loadArt(key) fetches a fighter's sheet, super sheet, cards and faces the first
+   time that fighter is picked (on fighter select, as a CPU, by another player online, or when a fight is set up);
+   until a picture is in, the game skips drawing it, the same as before a sheet had decoded. Drawing only: the frame
+   lists the fight logic reads are always in the page, so online phones stay in step whatever has loaded. */
+const ART_DEPS={reaper:['forgotten']};   // the Reaper's super raises The Forgotten One (his super sheet)
+const artOn={};
+function loadArt(k){
+  if(!k||artOn[k]||!SHEETS[k]) return; artOn[k]=true;
+  const im=SHEETS[k].img(), S=SHEETS[k].S(); if(S&&!im.src) im.src=S.src;
+  for(const d of [k,...(ART_DEPS[k]||[])]) if(SUPIMG[d]&&!SUPIMG[d].src) SUPIMG[d].src=SUPERS[d].src;
+  for(const [T,src] of [[PORT,window.PORTRAITS],[CARD,window.CARDS]]) for(const n of [k,k+'_alt']) if(T[n]&&!T[n].src) T[n].src=src[n];
+}
+const imgIn=im=>!!(im&&im.complete&&im.naturalWidth);
+function artIn(k){   // everything a fight with this fighter draws
+  if(!SHEETS[k]) return true;
+  return SHEETS[k].ready() && [k,...(ART_DEPS[k]||[])].every(d=>!SUPERS[d]||supReady[d]);
+}
+function arenaArt(st){ if(LAYERED[st]) return !!layImgs(st); if(window.ARENA_PICS[st]) return !!picImg(st); return true; }   // starts the fetch too
+let vsHold=0;   // solo: frames the VS screen has waited for art (VS_HOLD at most)
+const VS_HOLD=600;
+function fightArtIn(){ return G.f.every(f=>artIn(f.key)) && arenaArt(G.stage); }
 const SPECIAL_NAME={reaper:'DARK ORB',ac:'SWORD SLASH',brick:'QUAKE SLAM',becky:'LIGHTNING SPELL',volt:'HYPER SPRINT',bmoney:'PURPLE BLAST',winston:'BONE THROW',haddie:'PROJECTILE PUKE',harper:'YAP',slime:'SLIME SHOT',imp:'FIREBALL',goblin:'DAGGER TOSS',skeleton:'SWORD SLASH',orc:'SHOULDER CHARGE',troll:'STOMP',ogre:'SHOULDER HIT',golem:'RUNIC BLAST',demon:'SOUL GRASP',dragon:'TAIL SWEEP',forgotten:'VOID GRASP',raven:'SHADOW RUSH'};
 function vsSkip(){ if(G.mode==='play' && G.phase==='vs' && !NET.active && G.pt<VS_LEN-14) G.pt=VS_LEN-14; }
 function drawVS(){
@@ -5009,7 +4991,7 @@ function drawVS(){
     if(t<VS_SLAM+4){ ctx.fillStyle=`rgba(255,255,255,${0.28-(t-VS_SLAM)*0.065})`; ctx.fillRect(0,0,W,H); }
   }
   if(leave<1 && t>VS_SLAM+6){ ctx.save(); ctx.globalAlpha=1-leave; txt(optLabel(G.rules,'1v1'),C,H*0.42+24,8,'#ffffff'); ctx.restore(); }
-  if(!NET.active && t>40 && t<VS_LEN-14 && (t>>4)%2) txt('TAP TO SKIP',C,H-14,8,'#a99fbf');
+  if(!NET.active && t>40 && t<VS_LEN-14 && (t>>4)%2) txt(vsHold?'LOADING...':'TAP TO SKIP',C,H-14,8,'#a99fbf');
 }
 
 /* ---------------- Fighter select: portraits, hero panel, pick badges ---------------- */
@@ -5069,7 +5051,7 @@ function statStars(k){
 function renderHero(){
   const k=G.pick, b=document.querySelector(`.pick[data-c="${k}"]`);
   document.querySelector('.fs-hero').style.setProperty('--fc',FC[k]);
-  document.getElementById('heroPort').src=window.CARDS[k];
+  document.getElementById('heroPort').src=window.CARDS[k]; loadArt(k);
   document.getElementById('heroName').textContent=CH[k].name.toUpperCase();
   document.getElementById('heroStats').innerHTML=statStars(k);
   document.getElementById('heroSup').textContent=SUPER_NAME[k];
@@ -5079,7 +5061,7 @@ function renderBadges(){   // who picked which fighter: P1 in solo, every player
   const list=NET.room&&lastLobby?lastLobby.players.map((p,i)=>({k:p.slot===lastLobby.you?G.pick:p.pick,t:'P'+(i+1),c:lastLobby.mode==='2v2'?TEAM_COL[(lastLobby.teams||[0,0,1,1])[i]]:SLOT_COL[i]})):[{k:G.pick,t:'P1',c:'#ffd23f'}];
   document.querySelectorAll('.pick').forEach(b=>{
     const box=b.querySelector('.badges'); box.innerHTML='';
-    for(const x of list) if(x.k===b.dataset.c){ const e=document.createElement('b'); e.textContent=x.t; e.style.setProperty('--bc',x.c); box.appendChild(e); }
+    for(const x of list) if(x.k===b.dataset.c){ loadArt(x.k); const e=document.createElement('b'); e.textContent=x.t; e.style.setProperty('--bc',x.c); box.appendChild(e); }
   });
 }
 function drawPreviews(){}
@@ -5094,7 +5076,7 @@ document.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',()=>{
   renderHero(); renderBadges(); if(G.fmode==='2v2' && !NET.room) renderCpuSlots(); lobbyChanged();
 }));
 document.querySelectorAll('#cpuPick button').forEach(b=>b.addEventListener('click',()=>{
-  audioInit(); G.cpuPick=b.dataset.o; sfx('select');
+  audioInit(); G.cpuPick=b.dataset.o; sfx('select'); loadArt(G.cpuPick);
   document.querySelectorAll('#cpuPick button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
 }));
 document.querySelectorAll('#diff button').forEach(b=>b.addEventListener('click',()=>{
@@ -5162,7 +5144,7 @@ function renderCpuSlots(){
     if(!opts.some(o=>o[0]===G.cpuPicks[i])) G.cpuPicks[i]='random';
     sel.value=G.cpuPicks[i];
     sel.disabled=NET.room&&NET.role!=='host';
-    sel.addEventListener('change',()=>{ G.cpuPicks[i]=sel.value; sfx('select'); if(teams) renderCpuSlots(); lobbyChanged(); });
+    sel.addEventListener('change',()=>{ G.cpuPicks[i]=sel.value; loadArt(sel.value); sfx('select'); if(teams) renderCpuSlots(); lobbyChanged(); });
     d.append(l,sel); if(teams){ const c=teamChip(i+1); c.disabled=G.cpuPicks[i]==='off'; d.append(c); } cpuMulti.appendChild(d);
   });
 }
@@ -5195,7 +5177,7 @@ function renderArenaSel(){
   arenaSel.value=cur;
 }
 arenaSel.addEventListener('change',()=>{
-  G.arena=arenaSel.value; try{ localStorage.setItem('nrb.arena',G.arena); }catch(e){} sfx('select');
+  G.arena=arenaSel.value; try{ localStorage.setItem('nrb.arena',G.arena); }catch(e){} sfx('select'); if(G.arena!=='random') arenaArt(G.arena);
   if(NET.room && NET.role==='host'){ resetReady(); lobbyUpdate(); }
 });
 renderArenaSel();
@@ -5533,7 +5515,7 @@ function renderLobby(L){
       const opts=[['random','Random CPU'],...FIGHTERS.map(k=>[k,NAMES[k]])]; if(L.mode!=='1v1') opts.push(['off','No CPU']);
       for(const [v,t] of opts){ const o=document.createElement('option'); o.value=v; o.textContent=t; sel.appendChild(o); }
       sel.value=opts.some(o=>o[0]===L.cpus[r.cpu])?L.cpus[r.cpu]:'random'; sel.disabled=NET.role!=='host';
-      sel.addEventListener('change',()=>{ G.cpuPicks[r.cpu]=sel.value; sfx('select'); renderCpuSlots(); lobbyUpdate(); });
+      sel.addEventListener('change',()=>{ G.cpuPicks[r.cpu]=sel.value; loadArt(sel.value); sfx('select'); renderCpuSlots(); lobbyUpdate(); });
       d.append(sel);
     } else { const sp=document.createElement('span'); sp.textContent=r.who; const st=document.createElement('i'); st.textContent=r.st[0]; if(r.st[1]) st.className=r.st[1]; d.append(sp,st); }
     if(tm && r.spot!==undefined){ const c=teamChip(r.spot,NET.role!=='host'||(r.cpu!==undefined&&L.cpus[r.cpu]==='off')); d.append(c); }

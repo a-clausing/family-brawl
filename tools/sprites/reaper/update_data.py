@@ -1,8 +1,7 @@
-# Copy Reaper (reaper.json from pack.py) into the game's asset files; then run tools/build.py from the repo root.
-import json, os
-A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../src/assets/')
+# Copy Reaper (reaper.json from pack.py) into fighters/reaper/; then run tools/build.py from the repo root.
+import json, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
+from artfiles import save_fighter   # writes fighters/<key>/ (see tools/artfiles.py)
 D = json.load(open('reaper.json'))
-open(A + 'reaper-sheet.js', 'w').write('window.RP_SHEET=' + json.dumps(D['main']) + ';')
-s = open(A + 'supers.js').read(); d = json.loads(s[s.index('{'):s.rindex('}') + 1]); d['reaper'] = D['super']
-open(A + 'supers.js', 'w').write('window.SUPERS=' + json.dumps(d, separators=(',', ':')) + ';')
+save_fighter('reaper', sheet=D['main'], super_=D['super'])
 print('ok')
