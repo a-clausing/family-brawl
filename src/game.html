@@ -1433,7 +1433,7 @@ function stdFrame(f){   // fighters drawn with Alex's sprite-sheet prompt (art/s
     case 'block': return f.bstun>0?'block1':'block0';
     case 'hit': return 'hit'+Math.min(2,Math.floor(t/5));
     case 'ko': if(!f.onGround) return t<8?'down0':'down1'; return f.landT<6?'down2':'down3';
-    case 'win': if(f.key==='ac'||f.key==='ogre'||f.key==='golem'||f.key==='demon'||f.key==='dragon'||f.key==='forgotten') return t<10?'win0':t<22?'win1':'win2';   // Iron Ogre: pulls the axe, raises it and holds it overhead
+    case 'win': if(f.key==='ac'||f.key==='ogre'||f.key==='golem'||f.key==='demon'||f.key==='dragon'||f.key==='forgotten'||f.key==='reaper') return t<10?'win0':t<22?'win1':'win2';   // Iron Ogre: pulls the axe, raises it and holds it overhead
       if(f.key==='raven') return t<8?'win0':t<18?'win1':t<28?'win2':'win3';   // fist pump, then both arms up (the pup howls)
       return t<10?'win0':'win'+(1+Math.floor(t/12)%2);
     case 'attack': {
@@ -1456,6 +1456,11 @@ function stdFrame(f){   // fighters drawn with Alex's sprite-sheet prompt (art/s
           }
           if(f.key==='bmoney'){   // Purple Blast (v3): 0 stance, 1 energy gathers in his rear hand, 2 a big swirling ball, 3 thrusts it out
             // (it leaves his hand here; frame 4, with the ball drawn leaving, is skipped since the ball flies as its own sprite), 5 recover
+            if(k<st*0.33) return 'special0'; if(k<st*0.66) return 'special1'; if(k<st) return 'special2';
+            return k<st+5?'special3':k<st+ac+rc*0.8?'special5':'special0';
+          }
+          if(f.key==='reaper'){   // Dark Orb (high detail, Dec 2026): 0 stance, 1-2 the orb gathers at his hip, 3 thrusts his hand out (the orb
+            // leaves it; frame 4, with the orb drawn on, is skipped since the orb flies as its own sprite), 5 recover
             if(k<st*0.33) return 'special0'; if(k<st*0.66) return 'special1'; if(k<st) return 'special2';
             return k<st+5?'special3':k<st+ac+rc*0.8?'special5':'special0';
           }
@@ -2555,7 +2560,7 @@ function voidStep(p){
   }
   return false;
 }
-const RP_HAND=[22,34], DORB_V=5.5, DORB_DMG=13;   // Reaper: orb hand (forward, up), Dark Orb speed (slow, crosses the stage) and damage
+const RP_HAND=RPS.hand||[22,34], DORB_V=5.5, DORB_DMG=13;   // Reaper: orb hand (forward, up), Dark Orb speed (slow, crosses the stage) and damage
 const REAP_FX=['#e7a8ff','#b05cff','#ff5cf0'], REAP_FX_ALT=['#ffb0a8','#ff3b3b','#ffd0f0'];
 const GM_HAND=[30,30], RBLAST_V=6.0, RBLAST_RANGE=90;   // Runic Golem: palm position (forward, up), blast speed and range (~3 bodies)
 const RUNE_FX=['#e7a8ff','#b05cff','#ffffff'], RUNE_FX_ALT=['#c8ff8a','#7ee01f','#ffffff'];
@@ -2841,7 +2846,7 @@ function endSprint(f,o){
    A full meter (100 = 2.5 specials) unlocks a super. The camera closes in on the fighter while they set up,
    everything else freezes, then it pulls back out and the attack plays. Supers can't be blocked or jumped,
    and each one does the damage of three of that fighter's specials. */
-const RM_T1=6, RM_T2=24, RM_ORB_V=5.5, RM_MIN=60, RM_AHEAD=90, RM_MERGE=14, RM_MERGE_R=110, RM_RISE=20, RM_PULL=110, RM_PULLV=2.4;   // Reaper's Monster Merge: orb throws (u), orb speed, merge point, merge blast, monster rise, whole-map pull
+const RM_T1=6, RM_T2=20, RM_ORB_V=6, RM_MIN=60, RM_AHEAD=90, RM_FUSE=24, RM_BOOM_R=70, RM_DMG=68;   // Reaper's Monster Merge: orb throws (u), orb speed, merge point, orbs fusing (frames), blast reach (+ half the victim's width) and damage
 const SUPER_COST=100, CINE=86, FERRARI_V=7.5, ORC_SUPER_V=5.2, TQ_V=4.4, OWAVE_V=4.8, OGRE_AXE_DMG=66, RUNE_WARN=40, PILLAR_T=50, HOLE_AHEAD=72, HOLE_GROW=22, HOLE_PULL=96, HOLE_R=112, HOLE_TICK=16, HOLE_DMG=4, HOLE_CAP=24, HOLE_BOOM=30, HOLE_BOOM_R=56, FIRE_WIND=26, FIRE_T=110, FIRE_TICK=10, FIRE_DMG=5, METEOR_N=6, METEOR_WARN=32, METEOR_GAP=10, METEOR_FALL=22, METEOR_SMALL=12, METEOR_BIG=36;   // Demon Lord's meteor shower   // RUNE_WARN: frames of rune warning before the Golem's pillars erupt; PILLAR_T: how long they stand   // OWAVE_V: the Axe Chop shockwave's speed; OGRE_AXE_DMG: a direct axe hit   // TQ_V: the Cave Troll's Earthquake ripple speed   // ORC_SUPER_V: the Body Slam's rush speed   // close-up length in frames (~1.4s): zoom in, hold on the power pose, snap back out
 const CINE_Z={goblin:2.5,ac:1.5,brick:1.7,becky:1.4,volt:2.4,bmoney:1.45,winston:2.6,haddie:2.4,harper:2.6,slime:3.0,imp:2.6,skeleton:1.9,orc:1.9,troll:1.8,ogre:1.45,golem:1.35,demon:1.35,dragon:1.18,forgotten:1.35,raven:1.55,reaper:1.5}, CINE_FY={reaper:30,raven:28,forgotten:48,dragon:50,demon:50,golem:50,ogre:46,troll:26,orc:24,skeleton:22,goblin:18,ac:30,brick:50,becky:31,volt:24,bmoney:20,winston:14,haddie:22,harper:15,slime:9,imp:20};   // close-up zoom and framing height per fighter
 const SUPER_DMG={ac:62, brick:58, becky:48, volt:62, bmoney:58, winston:56, haddie:56, harper:56, slime:56, imp:58,goblin:52,skeleton:56,orc:60,troll:58,ogre:52,golem:56,demon:36,dragon:50,forgotten:54,raven:56,reaper:68};   // B-Money: wave 14 + uppercut 44   // 3 specials' worth, scaled to the 200 health bar
@@ -3048,20 +3053,21 @@ function superStep(f,o){
       if(s.ph===9){ s.liftI=-1; s.fr=7; if(++s.kt===1) dust(f.x+f.dir*6,GROUND,6); if(s.kt>=24){ superLanded(f); return endSuper(f,o); } break; }   // whiffed
       s.kt++; s.fr=s.kt<10?7:8; if(s.kt>=20) return endSuper(f,o);
       break; }
-    case 'reaper': {   // MONSTER MERGE (Alex's spec): he summons two orbs and throws them, one after the other, toward the middle of
-      // the arena; they collide, merge and explode (knocking everyone near back), and The Forgotten One rises out of the blast
-      // and opens his black hole, pulling in everyone on the whole map (reaperMerge). The strongest super in the game (68),
-      // earned at half speed (CH.reaper.meterK). Super frames: 0 orb in hand, 1-2 summoning, 3 arms up in swirling energy
-      // (close-up), 4 throw, 5 follow-through, 6 stance.
+    case 'reaper': {   // MONSTER MERGE (high detail, Dec 2026; Alex: "his super changed from calling on the monster to just the
+      // explosion"): he summons two orbs and throws them, one after the other, at where his target stands (at least RM_MIN
+      // ahead); the first waits there, the second meets it, they fuse into one big orb (RM_FUSE frames: the warning) and it
+      // explodes (reaperMerge): everyone within RM_BOOM_R takes RM_DMG (the biggest super in the game) and is knocked down.
+      // Earned at half speed (CH.reaper.meterK). Super frames: 0 reaching, 1-2 orbs appear and grow, 3 both raised (close-up),
+      // 4 throwing two, 5 one big orb, 6 hands out after a throw, 7 stance.
       if(t<=CINE){ s.fr=t<14?0:t<28?1:t<44?2:3; if(t>=20 && t%3===0) part(f.x+(rnd()-0.5)*40,f.y-8-rnd()*50,(rnd()-0.5)*0.4,-0.5,16,(f.alt?REAP_FX_ALT:REAP_FX)[t%3],rnd()<0.4?2:1,-0.01); break; }
       const k=f.cfg.drawK||1, hx=f.x+f.dir*RP_HAND[0]*k, hy=f.y-RP_HAND[1]*k;
-      if(u===1){ const c=AW/2, cx=(c-f.x)*f.dir>RM_MIN?c:clampX(f.x+f.dir*RM_AHEAD);
-        G.proj.push({type:'rmerge',sup:1,owner:f,x:cx,y:GROUND-36,vx:0,dir:f.dir,t:0,o:[],tm:-1,got:[],hitl:[],hitl2:[]}); }
+      if(u===1){ const tx=o?o.x:f.x+f.dir*RM_AHEAD, cx=(tx-f.x)*f.dir>RM_MIN?clampX(tx):clampX(f.x+f.dir*RM_MIN);
+        G.proj.push({type:'rmerge',sup:1,owner:f,x:cx,y:GROUND-30,vx:0,dir:f.dir,t:0,o:[],tm:-1,hitl:[]}); }
       const p=G.proj.find(q=>q.type==='rmerge'&&q.owner===f);
       if(p && (u===RM_T1||u===RM_T2)){ p.o.push({x:hx,y:hy,x0:hx,y0:hy,t:0}); sparks(hx,hy,f.alt?REAP_FX_ALT:REAP_FX,10); sfx('whoosh'); }
-      if(u<RM_T2+14){ const a=u>=RM_T2?u-RM_T2:u-RM_T1; s.fr=u<RM_T1?0:a<6?4:a<12?5:0; break; }   // orb in hand, throw, follow-through, twice
-      if(p){ s.fr=3; break; }   // channels while the monster does his work
-      s.k++; s.fr=6; if(s.k>=16) return endSuper(f,o);
+      if(u<RM_T2+10){ const a=u>=RM_T2?u-RM_T2:u-RM_T1; s.fr=u<RM_T1?2:a<8?6:1; break; }   // orbs in hand, throw (hands out), the next orb, throw
+      if(p){ s.fr=7; break; }   // watches the orbs fuse and blow
+      s.k++; s.fr=7; if(s.k>=12) return endSuper(f,o);
       break; }
     case 'forgotten': {   // REALITY COLLAPSE (Alex's spec): spreads his tentacles, the central eye blazes, purple energy swirls (close-up:
       // tentacles raised), then a singularity opens just ahead of him and grows into a black hole (voidHole) that pulls in
@@ -3598,47 +3604,28 @@ function dragonFire(p){
 // ~1.7 px/frame, stronger the closer they are; walking away fights it) and every HOLE_TICK frames takes HOLE_DMG with a short
 // stun, at most HOLE_CAP in total (p.got). Then it collapses and explodes: anyone within HOLE_BOOM_R takes HOLE_BOOM and is
 // knocked away. A fighter blocking on the ground takes a quarter and stays up. Outside the radius you're safe.
-function reaperMerge(p){   // Monster Merge (Reaper): orbs fly to the merge point, collide, explode; The Forgotten One rises and pulls everyone in
+function reaperMerge(p){   // Monster Merge (Reaper): orbs fly to the merge point, fuse into one big orb, then explode
   const f=p.owner, FX=f.alt?REAP_FX_ALT:REAP_FX; p.t++;
   for(const q of p.o){   // orbs fly to the merge point (the first waits there, circling, for the second)
     q.t++; const tx=p.x, dx=tx-q.x, dy=p.y-q.y, d=Math.hypot(dx,dy);
     if(d>RM_ORB_V){ q.x+=dx/d*RM_ORB_V; q.y+=dy/d*RM_ORB_V; } else { q.x=tx+Math.cos(p.t*0.3)*4; q.y=p.y+Math.sin(p.t*0.3)*3; q.at=true; }
     if(q.t%2===0) part(q.x,q.y,(rnd()-0.5)*0.6,(rnd()-0.5)*0.6,12,FX[q.t%3],1,0);
   }
-  if(p.tm<0 && p.o.length===2 && p.o[1].at){ p.tm=p.t; sfx('super'); }
+  if(p.tm<0 && p.o.length===2 && p.o[1].at){ p.tm=p.t; p.o=[]; sfx('super'); }
   if(p.tm<0) return false;
-  const T=p.t-p.tm, g0=8+RM_RISE, pull0=g0+HOLE_GROW, end=pull0+RM_PULL, boomT=end+10;
-  if(T===8 && G.phase==='fight'){   // MERGE: the two orbs collide in a massive purple explosion that knocks everyone near back
-    p.o=[]; G.flashT=5; G.flashCol=f.alt?'rgba(255,80,80,.25)':'rgba(176,92,255,.3)'; G.hitstop=Math.max(G.hitstop,6); sfx('superhit');
-    G.parts.push({type:'sfx',key:'reaper',name:'mboom1',x:p.x,y:GROUND+2,life:30,max:30,sc:1.7,alt:f.alt}); sparks(p.x,p.y,FX,30); debris(p.x,GROUND-2,10);
-    for(const o of foes(f)){ const i=fidx(o); if(o.dead||o.state==='ko'||Math.abs(o.x-p.x)>o.cfg.w/2+RM_MERGE_R) continue;
-      p.hitl.push(i); if(untouchable(o)) continue;
-      const keep=f.meter, blk=o.state==='block'&&o.onGround;
-      applyHit(f,o,{dmg:blk?Math.round(RM_MERGE/4):RM_MERGE,kb:blk?0.8:3.2,hs:blk?14:20,bs:0,unblockable:true,noScale:true},p.x,o.x,o.y-24); f.meter=keep; }
-  }
-  const pull=T>pull0 && T<=end;
-  if(G.phase==='fight' && T>pull0) for(const o of foes(f)){   // the black hole pulls in everyone on the map, any height
-    const i=fidx(o); if(o.dead || o.state==='ko') continue;
-    const dx=p.x-o.x, ad=Math.abs(dx);
-    if(pull && !o.kd && !untouchable(o)){
-      const sp=Math.min(RM_PULLV,0.9+ad/90); if(ad>3) o.x=clampX(o.x+Math.sign(dx)*Math.min(sp,ad));
-      if((T-pull0)%HOLE_TICK===0 && (p.got[i]||0)<HOLE_CAP){
-        const keep=f.meter, blk=o.state==='block'&&o.onGround, d=blk?1:Math.min(HOLE_DMG,HOLE_CAP-(p.got[i]||0)); p.got[i]=(p.got[i]||0)+d;
-        applyHit(f,o,{dmg:d,kb:0,hs:blk?0:10,bs:blk?HOLE_TICK+2:0,unblockable:!blk,noScale:true},p.x,o.x,o.y-24); f.meter=keep;
-        sparks(o.x,o.y-26,FX,4);
-      }
-    }
-    if(T===boomT && ad<o.cfg.w/2+HOLE_BOOM_R && !p.hitl2.includes(i)){   // the hole collapses and explodes
-      p.hitl2.push(i); superLanded(f); if(untouchable(o)) continue;
+  const T=p.t-p.tm;
+  if(T===RM_FUSE){   // the big orb explodes: everyone near is blown off their feet, at any height
+    G.flashT=5; G.flashCol=f.alt?'rgba(255,80,80,.25)':'rgba(176,92,255,.3)'; G.hitstop=Math.max(G.hitstop,8); sfx('superhit'); sfx('quake');
+    sparks(p.x,p.y,FX,30); debris(p.x,GROUND-2,14); dust(p.x,GROUND,10);
+    if(G.phase==='fight') for(const o of foes(f)){ const i=fidx(o); if(o.dead||o.state==='ko'||p.hitl.includes(i)||Math.abs(o.x-p.x)>o.cfg.w/2+RM_BOOM_R) continue;
+      p.hitl.push(i); superLanded(f); if(untouchable(o)) continue;
       const keep=f.meter, away=o.x>=p.x?1:-1;
-      if(o.state==='block' && o.onGround) applyHit(f,o,{dmg:Math.round(HOLE_BOOM/4),kb:0.8,hs:14,bs:0,unblockable:true,noScale:true},p.x,o.x,o.y-20);
-      else { applyHit(f,o,{dmg:HOLE_BOOM,kb:2,hs:46,bs:0,unblockable:true,noScale:true,launch:true},p.x,o.x,o.y-20); if(o.hp>0) knockDown(o,away,3.2,-5.4); }
-      f.meter=keep; sfx('superhit');
+      if(o.state==='block' && o.onGround) applyHit(f,o,{dmg:Math.round(RM_DMG/4),kb:0.8,hs:14,bs:0,unblockable:true,noScale:true},p.x,o.x,o.y-20);
+      else { applyHit(f,o,{dmg:RM_DMG,kb:2,hs:46,bs:0,unblockable:true,noScale:true,launch:true},p.x,o.x,o.y-20); if(o.hp>0) knockDown(o,away,3.4,-5.6); }
+      f.meter=keep;
     }
   }
-  if(T===boomT){ G.flashT=4; G.flashCol=f.alt?'rgba(255,80,80,.22)':'rgba(176,92,255,.25)'; G.hitstop=Math.max(G.hitstop,6); sfx('quake'); debris(p.x,GROUND-2,14); dust(p.x,GROUND,10);
-    G.parts.push({type:'sfx',key:'reaper',name:'mboom0',x:p.x,y:GROUND+2,life:30,max:30,sc:1.1,alt:f.alt}); }
-  if(T>=boomT+24){ superLanded(f); return true; }
+  if(T>=RM_FUSE+30){ superLanded(f); return true; }
   return false;
 }
 function voidHole(p){
@@ -3783,28 +3770,16 @@ function drawSuperProj(p){
   if(p.type==='sbar') drawSup('ac',f.alt,'bar_fly',p.x,p.y,dir,1,1,Math.sin(p.t*0.5)*0.06);
   else if(p.type==='squake') drawSup('brick',f.alt,'erupt_small',p.x,GROUND+2,dir,0.62+0.1*Math.sin(p.t*0.9));
   else if(p.type==='sshake') drawSup('harper',f.alt,'swoosh2',p.x,GROUND+2,dir,0.95+0.08*Math.sin(p.t*0.8));
-  else if(p.type==='rmerge'){   // Monster Merge
+  else if(p.type==='rmerge'){   // Monster Merge: orbs in flight, fusing, then the explosion (merge0-2, mboom0-2 in his super sheet)
     const FX=f.alt?REAP_FX_ALT:REAP_FX;
-    for(const q of p.o){ const d=Math.sign(p.x-q.x)||p.dir; drawSup('reaper',f.alt,q.at?'morb0':'morb1',q.x,q.y,d,0.8,1,q.at?p.t*0.2:0); }
+    for(const q of p.o){ const d=Math.sign(p.x-q.x)||p.dir; drawSup('reaper',f.alt,q.at?'morb0':'morb1',q.x,q.y,d,1,1,q.at?p.t*0.2:0); }
     if(p.tm>=0){
-      const T=p.t-p.tm, g0=8+RM_RISE, pull0=g0+HOLE_GROW, end=pull0+RM_PULL, boomT=end+10;
-      if(T<8){ drawSup('reaper',f.alt,'merge',p.x,p.y,p.dir,0.7+T*0.06,1,0); for(let i=0;i<2;i++) part(p.x+(rnd()-0.5)*20,p.y+(rnd()-0.5)*14,(rnd()-0.5)*2,(rnd()-0.5)*2,10,FX[i],2,0); }
-      if(T>=8 && T<boomT+24 && SUPERS.forgotten){   // The Forgotten One rises out of the blast, floating, then fades when the hole explodes
-        const rise=Math.min(1,(T-8)/RM_RISE), fade=T>boomT?Math.max(0,1-(T-boomT)/20):1, k=CH.forgotten.drawK||1;
-        const y=GROUND+(1-rise)*30-FO_HOVER-Math.sin(T*0.09)*1.2, fr=T<pull0?'5':'4';
-        drawSup('forgotten',0,fr,p.x,y,p.dir,k,Math.min(rise*1.2,1)*fade);
-        if(T<g0 && T%2===0) part(p.x+(rnd()-0.5)*40,GROUND-rnd()*10,(rnd()-0.5)*0.6,-1.2,16,FX[T%3],2,-0.02);
-      }
-      if(T>=g0){   // his black hole, in front of him
-        const t=T-g0, sc=t<HOLE_GROW?0.4+0.6*t/HOLE_GROW:T<=end?1.15+0.05*Math.sin(t*0.5):Math.max(0,1.15-(T-end)/10);
-        if(sc>0){ const nm=t<HOLE_GROW*0.4?'hole0':t<HOLE_GROW?'hole1':'hole2';
-          drawSup('forgotten',0,nm,p.x,p.y,(t>>3)%2?1:-1,sc*1.1,1,t*0.12);
-          if(T>pull0 && T<=end && t%4===0){ ctx.save(); ctx.strokeStyle='#ff5cf0'; ctx.lineWidth=1; ctx.beginPath();   // magenta lightning
-            let x=p.x, y=p.y; const an=rnd()*Math.PI*2; ctx.moveTo(x,y); for(let i=0;i<5;i++){ x+=Math.cos(an)*10+(rnd()-0.5)*8; y+=Math.sin(an)*7+(rnd()-0.5)*6; ctx.lineTo(x,y); } ctx.stroke(); ctx.restore(); }
-          if(T>pull0 && T<=end && t%2===0){ const an=rnd()*Math.PI*2, r=60+rnd()*120;   // energy streaming in from all over the map
-            part(p.x+Math.cos(an)*r,Math.min(GROUND-2,p.y+Math.sin(an)*r*0.4),-Math.cos(an)*3,-Math.sin(an)*1.2,16,FX[t%3],rnd()<0.3?2:1,0); }
-        }
-      }
+      const T=p.t-p.tm;
+      if(T<RM_FUSE){ const nm='merge'+Math.min(2,Math.floor(T/(RM_FUSE/3)));   // the two orbs fuse into one, pulsing bigger
+        drawSup('reaper',f.alt,nm,p.x,p.y,p.dir,0.8+0.35*T/RM_FUSE+0.04*Math.sin(T*0.9),1,0);
+        if(T%2===0) part(p.x+(rnd()-0.5)*30,p.y+(rnd()-0.5)*20,(rnd()-0.5)*2,(rnd()-0.5)*2,10,FX[T%3],2,0); }
+      else { const e=T-RM_FUSE, nm=e<6?'mboom0':e<14?'mboom1':'mboom2', al=e<22?1:Math.max(0,1-(e-22)/8);
+        drawSup('reaper',f.alt,nm,p.x,GROUND+2,p.dir,1,al,0); }
     }
   }
   else if(p.type==='vhole'){   // singularity -> swirling black hole with violet lightning -> collapse -> (the burst is a particle)
@@ -4941,7 +4916,7 @@ const CARD={}; for(const k of Object.keys(window.CARDS)) CARD[k]=new Image();
    time that fighter is picked (on fighter select, as a CPU, by another player online, or when a fight is set up);
    until a picture is in, the game skips drawing it, the same as before a sheet had decoded. Drawing only: the frame
    lists the fight logic reads are always in the page, so online phones stay in step whatever has loaded. */
-const ART_DEPS={reaper:['forgotten']};   // the Reaper's super raises The Forgotten One (his super sheet)
+const ART_DEPS={};   // art one fighter borrows from another (none since the Reaper's super stopped raising The Forgotten One)
 const artOn={};
 function loadArt(k){
   if(!k||artOn[k]||!SHEETS[k]) return; artOn[k]=true;
