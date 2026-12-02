@@ -45,6 +45,7 @@ jobs:
         run: |
           mkdir -p site
           cp live/index.html live/version.json live/peerjs.min.js live/manifest.webmanifest live/*.png site/
+          cp -r live/fighters live/arenas site/   # each fighter's and arena's pictures, fetched when picked
           if [ -f campaign-source/index.html ]; then
             mkdir -p site/campaign
             cp campaign-source/index.html campaign-source/peerjs.min.js campaign-source/manifest.webmanifest campaign-source/*.png site/campaign/

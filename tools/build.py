@@ -6,12 +6,17 @@
     python3 tools/build.py --artifact OUT.html   # copy for the claude.ai artifact
 
 src/game.html holds all game code. Each `@@asset:NAME@@` marker in it is
-replaced with the contents of src/assets/NAME (the art, embedded as base64).
-src/head.html and src/tail.html wrap it for the published site (home-screen
-app tags, icons, the PeerJS script). Tests use game_source(), the game
-without that wrapper.
+replaced with the contents of src/assets/NAME (the logo and title picture,
+embedded as base64). `@@art@@` becomes the fighters' and arenas' frame lists
+(tools/artfiles.py): on the live site their pictures stay separate files in
+fighters/ and arenas/, which the game fetches when a fighter or arena is
+picked. src/head.html and src/tail.html wrap it for the published site
+(home-screen app tags, icons, the PeerJS script). Tests use game_source(),
+the game without that wrapper and with every picture inside the page.
 """
 import os, re, sys, json, hashlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from artfiles import art_script
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
@@ -24,8 +29,10 @@ def _read(*p):
         return f.read()
 
 
-def game_source():
-    game = _read(SRC, 'game.html')
+def game_source(inline=True):
+    """inline=True: one self-contained page (tests, the claude.ai copy). False: the live site's page, which
+    fetches each fighter's and arena's pictures from fighters/ and arenas/ when they're needed."""
+    game = _read(SRC, 'game.html').replace('@@art@@', art_script(inline))
 
     def sub(m):
         return _read(SRC, 'assets', m.group(1))
@@ -41,7 +48,7 @@ def build_id(text):
 
 
 def site_html():
-    return _read(SRC, 'head.html') + game_source() + _read(SRC, 'tail.html')
+    return _read(SRC, 'head.html') + game_source(inline=False) + _read(SRC, 'tail.html')
 
 
 def main():

@@ -2,7 +2,9 @@
 # mirror-match colors, and the face portrait shown in the super banner. Run from the repo root:
 #   python3 tools/make_card.py imp art/originals/imp-card-v2.png
 # then python3 tools/build.py. Writes a preview to art/derived/<key>-card-preview.png.
-import sys, io, json, base64, numpy as np
+import sys, os, io, json, base64, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from artfiles import save_fighter
 from PIL import Image
 
 # mirror-match hue rules, the same as ALT_RULES in the game: (hue from, hue to, min saturation, shift); a wrap-around range when from > to
@@ -30,13 +32,7 @@ def alt(img):
 def enc(i, q=86): bb = io.BytesIO(); i.save(bb, 'JPEG', quality=q, optimize=True); return 'data:image/jpeg;base64,' + base64.b64encode(bb.getvalue()).decode()
 
 
-def put(fname, var, items):
-    p = 'src/assets/' + fname; s = open(p).read(); d = json.loads(s[s.index('{'):s.rindex('}') + 1]); d.update(items)
-    open(p, 'w').write(f'window.{var}=' + json.dumps(d, separators=(',', ':')) + ';')
-
-
 ca, fa = alt(c360), alt(face)
-put('cards.js', 'CARDS', {key: enc(c360), key + '_alt': enc(ca)})
-put('portraits.js', 'PORTRAITS', {key: enc(face, 88), key + '_alt': enc(fa, 88)})
+save_fighter(key, card=enc(c360), card_mirror=enc(ca), face=enc(face, 88), face_mirror=enc(fa, 88))   # fighters/<key>/card*.jpg, face*.jpg
 prev = Image.new('RGB', (360 * 2 + 256 * 2 + 30, 480)); prev.paste(c360, (0, 0)); prev.paste(ca, (370, 0)); prev.paste(face, (740, 0)); prev.paste(fa, (1006, 0))
 prev.save(f'art/derived/{key}-card-preview.png'); print(key, 'ok')

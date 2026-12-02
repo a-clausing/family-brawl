@@ -1,8 +1,11 @@
 """Layered arenas: cut Alex's five layers off their screen colour (green, blue or magenta) and pack them
-into src/assets/<key>-arena.js as window.<KEY>_ARENA (WebP data URLs + each layer's base row).
+into arenas/<key>/ (WebP pictures; arena.json has each layer's base row; the game sees it as window.<KEY>_ARENA).
 Run from the repo root: python3 tools/arena/layered_arena.py imp
 (Slime's Ooze Caverns still uses its own slime_arena.py, which this was copied from.)"""
 import base64, io, json, sys, numpy as np
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from artfiles import save_arena   # writes arenas/<key>/ (see tools/artfiles.py)
 from PIL import Image
 
 ARENAS = {
@@ -64,4 +67,4 @@ for k, f in A['files'].items():
     meta[k] = {'src': url, 'w': cut.width, 'h': cut.height, 'base': round((base - top) * k2, 1)}
     cut.save('art/derived/%s-arena-%s.png' % (key, k))
     print(k, 'key', kc.round(), 'top', top, 'base', base, '->', meta[k]['w'], meta[k]['h'], meta[k]['base'], n)
-open('src/assets/%s-arena.js' % key, 'w').write('window.%s=' % A['var'] + json.dumps(meta, separators=(',', ':')) + ';\n')
+save_arena(key, 'layers', meta, var=A['var'])   # replaces the placeholder picture if there was one
