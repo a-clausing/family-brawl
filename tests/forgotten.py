@@ -1,5 +1,5 @@
-"""The Forgotten One (Nov 21 2026, spec art/specs/forgotten-one.txt): Void Grasp reaches medium range, wraps the first
-opponent, squeezes them and flings them far back on their feet (no fall), fades when blocked or out of reach; Reality
+"""The Forgotten One (Nov 21 2026, spec art/specs/forgotten-one.txt; special redone Dec 2026 with his high-detail art): the Void
+Orb crosses the stage and hits like a punch (no fall), little when blocked; Reality
 Collapse pulls nearby opponents in (jumpers too), burns them a little at a time up to a cap, then explodes and knocks them
 down; a blocker takes little and stays up; anyone outside its pull is safe.
 
@@ -52,10 +52,9 @@ async def main():
         print(json.dumps(r))
         n = r['near']
         ok = {
-            'void grasp: squeeze damage, no fall': 8 <= n['dmg'] <= 14 and not n['down'],
-            'flung far back on their feet': n['air'] and n['dist'] > 150,
-            'out of reach: nothing': r['far']['dmg'] == 0,
-            'blocked: fades': r['blocked']['dmg'] <= 2,
+            'void orb: hits, no fall': n['dmg'] == 11 and not n['down'],
+            'reaches across the stage': r['far']['dmg'] == 11,
+            'blocked: little': r['blocked']['dmg'] <= 3,
             'black hole pulls in, burns, explodes': r['stand']['dmg'] == 54 and r['stand']['down'] and r['stand']['pulled'] > 15 and r['stand']['self'] == 0,
             'blocker takes little, stays up': 0 < r['block']['dmg'] <= 16 and not r['block']['down'],
             'jumper is still caught': r['jump']['jumpHit'] and r['jump']['dmg'] >= 40,

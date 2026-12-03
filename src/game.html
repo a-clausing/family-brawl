@@ -474,7 +474,7 @@ details.howto summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:
         <img class="tport" alt="" data-port="forgotten">
         <span class="badges"></span>
         <span class="nm">THE FORGOTTEN ONE</span>
-        <span class="spc">Special: Void Grasp</span>
+        <span class="spc">Special: Void Orb</span>
       </button>
       <button class="pick" data-c="reaper" aria-pressed="false" style="--fc:#b05cff">
         <img class="tport" alt="" data-port="reaper">
@@ -869,8 +869,8 @@ const CH = {
       low:  {st:7, ac:3, rc:14, dmg:7, kb:1.6, hs:14, bs:9,  box:[8,31,-18,0]},       // tentacle sweeps along the floor
       kick: {st:9, ac:4, rc:22, dmg:13, kb:3.0, hs:19, bs:12, box:[8,36,-34,-8]},     // tentacle whip, longer reach
       air:  {st:5, ac:12,rc:6,  dmg:9, kb:2.4, hs:16, bs:10, box:[2,24,-16,6]},       // aerial lash, striking down
-      // VOID GRASP: two tentacles coil back, then shoot forward (voidStep); the first opponent they reach is wrapped up,
-      // squeezed and flung away (a big hop back on their feet). Pushes away, unlike the Demon Lord's Soul Grasp.
+      // VOID ORB (Dec 2026, his high-detail art): charges a void fireball and throws it straight across the stage (a 'dorb'
+      // projectile like the Reaper's). Was VOID GRASP (voidStep, now unused): tentacles that grabbed and flung the opponent.
       special:{st:11, ac:0, rc:16, cost:40}
     }
   },
@@ -1463,6 +1463,11 @@ function stdFrame(f){   // fighters drawn with Alex's sprite-sheet prompt (art/s
             // leaves it; frame 4, with the orb drawn on, is skipped since the orb flies as its own sprite), 5 recover
             if(k<st*0.33) return 'special0'; if(k<st*0.66) return 'special1'; if(k<st) return 'special2';
             return k<st+5?'special3':k<st+ac+rc*0.8?'special5':'special0';
+          }
+          if(f.key==='forgotten'){   // Void Orb (high detail, Dec 2026): 0 stance, 1 tentacles coil, 2 the orb forms, 3 thrusts it out on
+            // a tentacle just before it leaves (frame 4, with the orb drawn flying, is skipped since the orb flies as its own sprite), 5 recover
+            if(k<st*0.25) return 'special0'; if(k<st*0.5) return 'special1'; if(k<st*0.75) return 'special2'; if(k<st) return 'special3';
+            return k<st+ac+rc*0.8?'special5':'special0';
           }
           if(f.key==='becky'){   // Lightning Spell: 0 stance, 1 hand charges behind her, 2 crackling ball overhead, 3 thrusts the glowing hand
             // (the bolt leaves it; frame 4, with the bolt drawn on, is skipped since the bolt flies as its own sprite), 5 sparks fade
@@ -2431,7 +2436,7 @@ function startRound(){
 // Specials (Alex, Nov 20 2026): no longer earned with meter (only supers are). They're free, one out at a time, and
 // recharge; the stronger the special, the longer the wait (frames, 60 = 1 s). The dagger and fireball hit like a punch,
 // so they come back fast. Every special ends on the first fighter it hits.
-const SKILL_CD_BY={goblin:36, imp:36, becky:60, haddie:90, slime:90, skeleton:150, orc:120, troll:180, ogre:240, golem:120, demon:140, dragon:90, forgotten:210, raven:150, reaper:100, harper:120, bmoney:135, winston:135, ac:105};
+const SKILL_CD_BY={goblin:36, imp:36, becky:60, haddie:90, slime:90, skeleton:150, orc:120, troll:180, ogre:240, golem:120, demon:140, dragon:90, forgotten:120, raven:150, reaper:100, harper:120, bmoney:135, winston:135, ac:105};
 const skillCDOf=f=>SKILL_CD_BY[f.key]||120;
 // CAVE TROLL'S STOMP (Alex's spec): a foot stomp whose small shockwave hits everyone on the ground within STOMP_R of his
 // body on either side, for moderate damage and a small hop back (never a knockdown). Fighters in the air above it are missed.
@@ -2491,11 +2496,12 @@ function graspStep(p){
     return true; }
   return false;
 }
-// VOID GRASP (The Forgotten One): two tentacle tips shoot out VOID_V px/frame up to VOID_RANGE (~3.5 bodies). The first
+// VOID GRASP (The Forgotten One; replaced by the Void Orb in Dec 2026, this code is unused now): two tentacle tips shoot out VOID_V px/frame up to VOID_RANGE (~3.5 bodies). The first
 // opponent they touch is wrapped (VOID_DMG, held in place, can't act) for VOID_HOLD frames, squeezed (VOID_SQUEEZE more) and
 // flung away: a big hop back on their feet (VOID_PUSH/VOID_HOP, ~110 px), no knockdown (Alex). Blocked = the tentacles
 // recoil (1 chip); a miss fades at full reach. He holds the reaching pose until they're back, so a miss can be punished.
 const FO_HOVER=4, FO_REACH0=27, FO_REACH_Y=32, VOID_V=6.5, VOID_RANGE=100, VOID_DMG=4, VOID_SQUEEZE=8, VOID_HOLD=22, VOID_PUSH=5.0, VOID_HOP=-3.0;
+const FO_HAND=FOS.hand||[27,24], VORB_V=5.5, VORB_DMG=11;   // Void Orb (Dec 2026): where it leaves his tentacle (forward, up), speed, damage
 const VOID_FX=['#e7a8ff','#b05cff','#ffffff'], VOID_FX_ALT=['#f3ff9a','#c8e03a','#ffffff'];
 // SHADOW RUSH (Raven Boy & Shadow Pup): the pup sprints PUP_V px/frame along the floor up to PUP_RANGE (~5 bodies; Range 8),
 // biting every opponent in his path once (p.hitl) for PUP_DMG with a punch-like flinch, then turns and runs back to Raven.
@@ -2716,9 +2722,10 @@ function spawnSpecial(f){
     const k=f.cfg.drawK||1, x=f.x+f.dir*RP_HAND[0]*k, y=f.y-RP_HAND[1]*k;
     G.proj.push({type:'dorb',owner:f,x,y,x0:x,vx:f.dir*DORB_V,t:0,dmg:DORB_DMG,kb:2.2,hs:20,bs:10});
     sparks(x,y,f.alt?REAP_FX_ALT:REAP_FX,6); sfx('whoosh');
-  } else if(f.key==='forgotten'){   // VOID GRASP: the tentacles shoot out from his body (voidStep)
-    const k=f.cfg.drawK||1, x=f.x+f.dir*FO_REACH0*k, y=f.y-FO_REACH_Y*k;
-    G.proj.push({type:'vgrasp',owner:f,x,y,x0:x,vx:f.dir*VOID_V,dir:f.dir,t:0,held:-1,hold:0,dmg:VOID_DMG,kb:0,hs:15,bs:10});
+  } else if(f.key==='forgotten'){   // VOID ORB (Dec 2026, new art; was Void Grasp): a void fireball from his tentacle tip, straight
+    // across the stage at chest height (block it, jump it or duck it). Uses the Reaper's 'dorb' projectile; drawn from his own sheet.
+    const k=f.cfg.drawK||1, x=f.x+f.dir*FO_HAND[0]*k, y=f.y-FO_HAND[1]*k-FO_HOVER;
+    G.proj.push({type:'dorb',owner:f,x,y,x0:x,vx:f.dir*VORB_V,t:0,dmg:VORB_DMG,kb:2.2,hs:18,bs:10});
     sparks(x,y,f.alt?VOID_FX_ALT:VOID_FX,6); sfx('whoosh');
   } else if(f.key==='dragon'){   // TAIL SWEEP: a melee swing (the hit comes from moves.special's box); the fiery arc is in his drawings
     sfx('whoosh');
@@ -3071,12 +3078,13 @@ function superStep(f,o){
       break; }
     case 'forgotten': {   // REALITY COLLAPSE (Alex's spec): spreads his tentacles, the central eye blazes, purple energy swirls (close-up:
       // tentacles raised), then a singularity opens just ahead of him and grows into a black hole (voidHole) that pulls in
-      // everyone near it, burning them a little at a time, then collapses and explodes. Super frames: 0 stance, 1-2 tentacles
-      // spreading, 3 power pose (close-up), 4 tentacles spread, 5 casting (the singularity), 6-7 stance.
+      // everyone near it, burning them a little at a time, then collapses and explodes. Super frames (high detail, Dec 2026):
+      // 0 stance, 1-2 tentacles spreading, 3 energy rising around him (close-up), 4-5 his eye blazes in a burst of light (opening
+      // the hole), 6 energy fading, 7 stance. While it pulls he holds 3/6 flickering.
       if(t<=CINE){ s.fr=t<12?0:t<24?1:t<40?2:3; if(t>=30 && t%3===0) part(f.x+(rnd()-0.5)*44,f.y-10-rnd()*56,(rnd()-0.5)*0.4,-0.4,16,(f.alt?VOID_FX_ALT:VOID_FX)[t%3],rnd()<0.4?2:1,-0.01); break; }
       if(u===1){ G.proj.push({type:'vhole',sup:1,owner:f,x:clampX(f.x+f.dir*HOLE_AHEAD),y:GROUND-34,vx:0,dir:f.dir,t:0,got:[],hitl:[]}); sfx('super'); }
       const on=G.proj.some(p=>p.type==='vhole'&&p.owner===f);
-      if(on) s.fr=u<HOLE_GROW?5:4;
+      if(on) s.fr=u<HOLE_GROW?(u<HOLE_GROW/2?4:5):((u>>3)%2?6:3);
       else { s.k++; s.fr=s.k<10?6:7; if(s.k>=20) return endSuper(f,o); }
       break; }
     case 'dragon': {   // INFERNO BREATH (Alex's spec): spreads his wings, rears back with fire in his throat (close-up), then breathes a
@@ -3652,7 +3660,9 @@ function voidHole(p){
     }
   }
   if(boom){ G.flashT=4; G.flashCol=f.alt?'rgba(200,224,58,.22)':'rgba(176,92,255,.25)'; G.hitstop=Math.max(G.hitstop,6); sfx('quake'); debris(p.x,GROUND-2,14); dust(p.x,GROUND,10);
-    G.parts.push({type:'sfx',key:'forgotten',name:'burst1',x:p.x,y:GROUND+2,life:30,max:30,sc:0.9,alt:f.alt}); }
+    G.parts.push({type:'sfx',key:'forgotten',name:'burst0',x:p.x,y:GROUND+2,life:10,max:10,sc:0.8,alt:f.alt}); }
+  if(p.t===HOLE_GROW+HOLE_PULL+16) G.parts.push({type:'sfx',key:'forgotten',name:'burst1',x:p.x,y:GROUND+2,life:16,max:16,sc:0.9,alt:f.alt});   // the blast,
+  if(p.t===HOLE_GROW+HOLE_PULL+24) G.parts.push({type:'sfx',key:'forgotten',name:'burst2',x:p.x,y:GROUND+2,life:30,max:30,sc:0.95,alt:f.alt});   // then smoke
   if(p.t>=HOLE_GROW+HOLE_PULL+24){ superLanded(f); return true; }
   return false;
 }
@@ -4257,7 +4267,7 @@ function aiInput(f,o){
   if(f.meter>=SUPER_COST && f.onGround && !f.move && !G.cine && !o.sup && !o.superArmor && arnd()<0.035*D.aggr){ inp.super=true; return inp; }
   if(a.cool>0){ a.cool--; return inp; }
   a.cool=D.react+((arnd()*D.react)|0);
-  if(skillOk(f) && (f.key==='ac'?d>14&&d<54:f.key==='skeleton'?d>40&&d<80:f.key==='orc'?d>30&&d<72:f.key==='troll'?d<44:f.key==='ogre'?d>28&&d<64:f.key==='golem'?d>40&&d<110:f.key==='demon'?d>50&&d<120:f.key==='dragon'?d>18&&d<72:f.key==='forgotten'?d>40&&d<100:f.key==='reaper'?d>60:f.key==='raven'?d>30&&d<160&&o.onGround:d>70) && arnd()<0.4*D.aggr){ inp.special=true; return inp; }   // the Skeleton lunges in with his sword from just out of reach
+  if(skillOk(f) && (f.key==='ac'?d>14&&d<54:f.key==='skeleton'?d>40&&d<80:f.key==='orc'?d>30&&d<72:f.key==='troll'?d<44:f.key==='ogre'?d>28&&d<64:f.key==='golem'?d>40&&d<110:f.key==='demon'?d>50&&d<120:f.key==='dragon'?d>18&&d<72:f.key==='forgotten'?d>40:f.key==='reaper'?d>60:f.key==='raven'?d>30&&d<160&&o.onGround:d>70) && arnd()<0.4*D.aggr){ inp.special=true; return inp; }   // the Skeleton lunges in with his sword from just out of reach
   // AC escapes a corner by jumping over the opponent
   const cornered=(f.x<44&&dx>0)||(f.x>AW-44&&dx<0);
   if(f.key==='ac' && cornered && d<46 && f.onGround && arnd()<0.55*D.aggr){ inp.up=true; inp[tw]=true; return inp; }
@@ -4326,6 +4336,7 @@ function updProj(){
       if(p.type==='yap'){ sparks(hx,p.y,p.owner.alt?YAP_FX_ALT:YAP_FX,10); }
       if(p.type==='dagger'){ sparks(hx,p.y,['#fff6a8','#ffd23f','#ffffff'],10); G.parts.push({type:'sfx',key:'goblin',name:'spark1',x:hx,y:p.y+8,life:10,max:10,sc:0.45,alt:p.owner.alt}); }
       if(p.type==='dorb' && p.owner.key==='bmoney'){ sparks(hx,p.y,p.owner.alt?BM_FX_ALT:BM_FX,14); G.parts.push({type:'sfx',key:'bmoney',name:'oboom0',x:hx,y:p.y+16,life:16,max:16,sc:0.7,alt:p.owner.alt,main:true}); }
+      else if(p.type==='dorb' && p.owner.key==='forgotten'){ sparks(hx,p.y,p.owner.alt?VOID_FX_ALT:VOID_FX,14); G.parts.push({type:'sfx',key:'forgotten',name:'oburst0',x:hx,y:p.y+14,life:14,max:14,sc:0.5,alt:p.owner.alt,main:true}); }
       else if(p.type==='dorb'){ sparks(hx,p.y,p.owner.alt?REAP_FX_ALT:REAP_FX,14); G.parts.push({type:'sfx',key:'reaper',name:'oburst0',x:hx,y:p.y+14,life:14,max:14,sc:0.5,alt:p.owner.alt,main:true}); }
       if(p.type==='rblast'){ sparks(hx,p.y,p.owner.alt?RUNE_FX_ALT:RUNE_FX,12); G.parts.push({type:'sfx',key:'golem',name:'impact',x:hx,y:p.y,life:12,max:12,sc:0.5,alt:p.owner.alt,main:true}); }
       if(p.type==='fireball'){ sparks(hx,p.y,p.owner.alt?IMP_FX_ALT:IMP_FX,12); G.parts.push({type:'sfx',key:'imp',name:'spark1',x:hx,y:p.y+8,life:12,max:12,sc:0.45,alt:p.owner.alt}); }
@@ -4545,6 +4556,14 @@ function drawProj(p){
     ctx.save(); ctx.translate(Math.round(p.x*2)/2,Math.round(p.y*2)/2); ctx.scale(dir,1);
     ctx.drawImage(sheetImg('bmoney',p.owner.alt),sx,sy,w,h,-ax/2,-ay/2,w/2,h/2); ctx.restore();
     if(p.t%3===0) part(p.x-dir*(10+rnd()*14),p.y+(rnd()-0.5)*8,-p.vx*0.1,(rnd()-0.5)*0.4,12,(p.owner.alt?BM_FX_ALT:BM_FX)[p.t%3],1,0);
+    return;
+  }
+  if(p.type==='dorb' && p.owner.key==='forgotten'){   // the Void Orb: small as it leaves his tentacle, then streaks with its flame trail
+    if(!foReady) return;
+    const nm=p.t<5?'orb0':(p.t>>2)%2?'orb2':'orb1', [sx,sy,w,h,ax,ay]=FOS.spr[nm], dir=Math.sign(p.vx)||1, sc=p.t<5?0.5:0.6;
+    ctx.save(); ctx.translate(Math.round(p.x*2)/2,Math.round(p.y*2)/2); ctx.scale(dir*sc,sc);
+    ctx.drawImage(sheetImg('forgotten',p.owner.alt),sx,sy,w,h,-ax/2,-ay/2,w/2,h/2); ctx.restore();
+    if(p.t%3===0) part(p.x-dir*8,p.y+(rnd()-0.5)*6,-p.vx*0.1,(rnd()-0.5)*0.4,12,(p.owner.alt?VOID_FX_ALT:VOID_FX)[p.t%3],1,0);
     return;
   }
   if(p.type==='dorb' && rpReady){   // the Dark Orb: forms in his hand, then streaks with its purple trail
@@ -4933,7 +4952,7 @@ function arenaArt(st){ if(LAYERED[st]) return !!layImgs(st); if(window.ARENA_PIC
 let vsHold=0;   // solo: frames the VS screen has waited for art (VS_HOLD at most)
 const VS_HOLD=600;
 function fightArtIn(){ return G.f.every(f=>artIn(f.key)) && arenaArt(G.stage); }
-const SPECIAL_NAME={reaper:'DARK ORB',ac:'SWORD SLASH',brick:'QUAKE SLAM',becky:'LIGHTNING SPELL',volt:'HYPER SPRINT',bmoney:'PURPLE BLAST',winston:'BONE THROW',haddie:'PROJECTILE PUKE',harper:'YAP',slime:'SLIME SHOT',imp:'FIREBALL',goblin:'DAGGER TOSS',skeleton:'SWORD SLASH',orc:'SHOULDER CHARGE',troll:'STOMP',ogre:'SHOULDER HIT',golem:'RUNIC BLAST',demon:'SOUL GRASP',dragon:'TAIL SWEEP',forgotten:'VOID GRASP',raven:'SHADOW RUSH'};
+const SPECIAL_NAME={reaper:'DARK ORB',ac:'SWORD SLASH',brick:'QUAKE SLAM',becky:'LIGHTNING SPELL',volt:'HYPER SPRINT',bmoney:'PURPLE BLAST',winston:'BONE THROW',haddie:'PROJECTILE PUKE',harper:'YAP',slime:'SLIME SHOT',imp:'FIREBALL',goblin:'DAGGER TOSS',skeleton:'SWORD SLASH',orc:'SHOULDER CHARGE',troll:'STOMP',ogre:'SHOULDER HIT',golem:'RUNIC BLAST',demon:'SOUL GRASP',dragon:'TAIL SWEEP',forgotten:'VOID ORB',raven:'SHADOW RUSH'};
 function vsSkip(){ if(G.mode==='play' && G.phase==='vs' && !NET.active && G.pt<VS_LEN-14) G.pt=VS_LEN-14; }
 function drawVS(){
   const t=G.pt, [a,b]=G.f, C=W/2, PS=112, top=16;
