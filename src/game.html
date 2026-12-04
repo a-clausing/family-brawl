@@ -2739,7 +2739,7 @@ function endSprint(f,o){
    everything else freezes, then it pulls back out and the attack plays. Supers can't be blocked or jumped,
    and each one does the damage of three of that fighter's specials. */
 const RM_T1=6, RM_T2=20, RM_ORB_V=6, RM_MIN=60, RM_AHEAD=90, RM_FUSE=24, RM_BOOM_R=70, RM_DMG=68;   // Reaper's Monster Merge: orb throws (u), orb speed, merge point, orbs fusing (frames), blast reach (+ half the victim's width) and damage
-const SUPER_COST=100, CINE=86, FERRARI_V=7.5, ORC_SUPER_V=5.2, TQ_V=4.4, OWAVE_V=4.8, OGRE_AXE_DMG=66, RUNE_WARN=40, PILLAR_T=50, HOLE_AHEAD=72, HOLE_GROW=22, HOLE_PULL=96, HOLE_R=112, HOLE_TICK=16, HOLE_DMG=4, HOLE_CAP=24, HOLE_BOOM=30, HOLE_BOOM_R=56, DR_FLY_V=6, DR_RISE=16, DR_DROP=16, METEOR_N=6, METEOR_WARN=32, METEOR_GAP=10, METEOR_FALL=22, METEOR_SMALL=12, METEOR_BIG=36;   // Demon Lord's meteor shower   // RUNE_WARN: frames of rune warning before the Golem's pillars erupt; PILLAR_T: how long they stand   // OWAVE_V: the Axe Chop shockwave's speed; OGRE_AXE_DMG: a direct axe hit   // TQ_V: the Cave Troll's Earthquake ripple speed   // ORC_SUPER_V: the Body Slam's rush speed   // close-up length in frames (~1.4s): zoom in, hold on the power pose, snap back out
+const SUPER_COST=100, CINE=86, FERRARI_V=7.5, ORC_SUPER_V=5.2, TQ_V=4.4, OWAVE_V=4.8, OGRE_AXE_DMG=66, RUNE_WARN=40, PILLAR_T=50, HOLE_AHEAD=72, HOLE_GROW=22, HOLE_PULL=96, HOLE_R=112, HOLE_TICK=16, HOLE_DMG=4, HOLE_CAP=24, HOLE_BOOM=30, HOLE_BOOM_R=56, DR_FLY_V=6, DR_RISE=18, DR_DROP=20, DR_FLY_TOP=38, METEOR_N=6, METEOR_WARN=32, METEOR_GAP=10, METEOR_FALL=22, METEOR_SMALL=12, METEOR_BIG=36;   // Demon Lord's meteor shower   // RUNE_WARN: frames of rune warning before the Golem's pillars erupt; PILLAR_T: how long they stand   // OWAVE_V: the Axe Chop shockwave's speed; OGRE_AXE_DMG: a direct axe hit   // TQ_V: the Cave Troll's Earthquake ripple speed   // ORC_SUPER_V: the Body Slam's rush speed   // close-up length in frames (~1.4s): zoom in, hold on the power pose, snap back out
 const CINE_Z={goblin:2.5,ac:1.5,brick:1.7,becky:1.4,volt:2.4,bmoney:1.45,winston:2.6,haddie:2.4,harper:2.6,slime:3.0,imp:2.6,skeleton:1.9,orc:1.9,troll:1.8,ogre:1.45,golem:1.35,demon:1.35,dragon:1.18,forgotten:1.35,raven:1.55,reaper:1.5}, CINE_FY={reaper:30,raven:28,forgotten:48,dragon:50,demon:50,golem:50,ogre:46,troll:26,orc:24,skeleton:22,goblin:18,ac:30,brick:50,becky:31,volt:24,bmoney:20,winston:14,haddie:22,harper:15,slime:9,imp:20};   // close-up zoom and framing height per fighter
 const SUPER_DMG={ac:62, brick:58, becky:48, volt:62, bmoney:58, winston:56, haddie:56, harper:56, slime:56, imp:58,goblin:52,skeleton:56,orc:60,troll:58,ogre:52,golem:56,demon:36,dragon:44,forgotten:54,raven:56,reaper:68};   // B-Money: wave 14 + uppercut 44   // 3 specials' worth, scaled to the 200 health bar
 const SUPER_NAME={reaper:'MONSTER MERGE',raven:'FROM ABOVE',forgotten:'REALITY COLLAPSE',dragon:'INFERNO BREATH',demon:'INFERNAL APOCALYPSE',golem:'RUNIC ERUPTION',ogre:'AXE CHOP',troll:'EARTHQUAKE',orc:'BODY SLAM',ac:'BLADE FURY',brick:'RACK QUAKE',becky:'DRAGON SPIRIT',volt:'OVERLOAD FURY',bmoney:'FERRARI',winston:'BODY CHECK',haddie:'TRASH PILE ATTACK',harper:'ANXIETY SHAKES',slime:'SPLIT & SLAM',imp:'DEMON FIREBALL',goblin:'POISON BOMB',skeleton:'SKELETON ARMY'};
@@ -2990,10 +2990,10 @@ function superStep(f,o){
       if(s.ph===0){ s.fr=2; if(s.k===2){ dust(f.x,GROUND,10); G.parts.push({type:'sfx',key:'dragon',name:'boom0',x:f.x,y:GROUND+2,life:14,max:14,sc:0.45,alt:f.alt}); }
         if(s.k>=6){ s.ph=1; s.k=0; s.rx=f.x; s.ry0=topOf('3'); s.ry=s.ry0; } break; }
       if(s.ph===1){   // straight up to his flying height
-        s.fr=-1; s.rf=s.k<DR_RISE/2?3:4; s.ry=s.ry0+(GROUND-GY-s.ry0)*Math.min(1,s.k/DR_RISE);
+        s.fr=-1; s.rf=s.k<DR_RISE/2?3:4; s.ry=s.ry0+(DR_FLY_TOP-s.ry0)*Math.min(1,s.k/DR_RISE);
         if(s.k>=DR_RISE){ s.ph=2; s.k=0; } break; }
       if(s.ph===2){   // flying and breathing fire down
-        s.fr=-1; s.rf=s.k<6?5:6+((s.k>>2)%2); s.ry=GROUND-GY+Math.sin(s.k*0.25)*1.5;
+        s.fr=-1; s.rf=s.k<6?5:6+((s.k>>2)%2); s.ry=DR_FLY_TOP+Math.sin(s.k*0.25)*1.5;
         const prev=s.rx; s.rx+=f.dir*DR_FLY_V;
         if(f.dir>0?s.rx>AW+90:s.rx<-90){ s.rx-=f.dir*(AW+180); s.wrap=1; }
         if(s.wrap && (s.rx-s.x0)*f.dir>=0){ s.rx=s.x0; s.ph=3; s.k=0; }   // back over the spot he started from: the fire stops
@@ -3014,7 +3014,7 @@ function superStep(f,o){
         break; }
       if(s.ph===3){   // the fire dies down and he drops back to the floor where he started
         s.fr=-1; s.rf=s.k<6?8:9; const top=topOf('9');
-        s.ry=s.k<6?GROUND-GY:GROUND-GY+(top-(GROUND-GY))*Math.min(1,(s.k-6)/DR_DROP);
+        s.ry=s.k<6?DR_FLY_TOP:DR_FLY_TOP+(top-DR_FLY_TOP)*Math.min(1,(s.k-6)/DR_DROP);
         if(s.k>=6+DR_DROP){ s.ph=4; s.k=0; s.rx=null; f.x=s.x0; dust(f.x,GROUND,10); sfx('heavy'); } break; }
       s.fr=s.k<12?10:11; superLanded(f);
       if(s.k>=22) return endSuper(f,o);
@@ -3767,6 +3767,20 @@ function drawHeldFx(f){   // Winston holds the bone in his mouth while winding u
   ctx.save(); ctx.translate(f.x+f.dir*(WN_MOUTH[0]-3-k),f.y-WN_MOUTH[1]+1-k*2); if(f.dir<0) ctx.scale(-1,1); ctx.rotate(-0.25-k*0.3); ctx.scale(0.8,0.8);
   ctx.drawImage(sheetImg('winston',f.alt),sx,sy,w,h,-ax/2,-ay/2,w/2,h/2); ctx.restore();
 }
+// Inferno Breath: the flying dragon, his top at s.ry. He flies higher (DR_FLY_TOP, just under the name cards; Alex) than his
+// fire frames are drawn for (their fire meets the floor SUPERS.dragon.meta.gy below the top), so in frames 5-8 the part below
+// his body (the fire) is stretched down to reach the floor; his body (as tall as flying frame 4) is drawn as it is.
+function drawDragonFly(f,s){
+  const nm=String(s.rf); if(!supReady.dragon) return; const S=SUPERS.dragon.spr, r=S[nm]; if(!r) return;
+  if(s.rf<5 || s.rf>8){ drawSup('dragon',f.alt,nm,s.rx,s.ry,f.dir,1); return; }
+  const [sx,sy,w,h,ax,ay,dv]=r, GY=(SUPERS.dragon.meta||{}).gy||79, lift=Math.max(0,(GROUND-GY)-s.ry);
+  const B=Math.min(h-2,(S['4']?S['4'][3]:h*0.45)), k=(h/dv-B/dv+lift)/(h/dv-B/dv);   // body rows (sheet units), fire stretch
+  ctx.save(); ctx.translate(s.rx,s.ry); if(f.dir<0) ctx.scale(-1,1);
+  const img=supImg('dragon',f.alt);
+  ctx.drawImage(img,sx,sy,w,B,-ax/dv,-ay/dv,w/dv,B/dv);
+  ctx.drawImage(img,sx,sy+B,w,h-B,-ax/dv,-ay/dv+B/dv-0.5,w/dv,(h-B)/dv*k+0.5);
+  ctx.restore();
+}
 function drawSuperExtras(f){   // drawn behind the fighter: Volt's and Winston's afterimages, Slime's two halves
   const s=f.sup; if(!s) return;
   if(f.key==='raven' && s.fr===-1 && s.mode){   // From Above: together rising / dropping, or apart flying at their targets
@@ -3782,7 +3796,7 @@ function drawSuperExtras(f){   // drawn behind the fighter: Volt's and Winston's
     }
     return;
   }
-  if(f.key==='dragon' && s.fr===-1 && s.rx!=null){ drawSup('dragon',f.alt,String(s.rf),s.rx,s.ry,f.dir,1); return; }   // Inferno Breath: flying
+  if(f.key==='dragon' && s.fr===-1 && s.rx!=null){ drawDragonFly(f,s); return; }   // Inferno Breath: flying
   if(f.key==='bmoney' && s.fr===-1 && s.rx!=null){ drawSup('bmoney',f.alt,String(s.rf||3),s.rx,GROUND,f.dir,1); return; }   // Ferrari and B-Money galloping
   if(f.key==='slime' && s.fr===-1){
     const L=s.ax<=s.bx;   // the left half faces right, the right half faces left (unless both are leaping the same way)
