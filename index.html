@@ -744,8 +744,7 @@ ARENA_PICS["dragon"]={"src":"arenas/dragon/picture.webp?v=45554bb147","row":0.69
 ARENA_PICS["forgotten"]={"src":"arenas/forgotten/picture.webp?v=4b9b907d54","row":0.715};
 window.GOBLIN_ARENA={"fg":{"src":"arenas/goblin/fg.webp?v=ee784c77ca","w":1500,"h":140,"base":33.8},"m1":{"src":"arenas/goblin/m1.webp?v=7d900648c0","w":1300,"h":348,"base":303.9},"m2":{"src":"arenas/goblin/m2.webp?v=26a5709af2","w":1200,"h":439,"base":391.9},"m3":{"src":"arenas/goblin/m3.webp?v=07ff7ffdc5","w":1100,"h":403,"base":264.1},"bg":{"src":"arenas/goblin/bg.webp?v=5378922967","w":1000,"h":500}};
 ARENA_PICS["golem"]={"src":"arenas/golem/picture.webp?v=2862ae58a6","row":0.725};
-window.GYM_BG="arenas/gym/picture.jpg?v=475c17e849";
-window.HOUSE_BG="arenas/house/picture.webp?v=7b79e891c5";
+window.HOUSE_ARENA={"fg":{"src":"arenas/house/fg.webp?v=b3ee2b9f16","w":1500,"h":107,"base":21.4},"m2":{"src":"arenas/house/m2.webp?v=e17bcfd451","w":1200,"h":399,"base":360.6},"bg":{"src":"arenas/house/bg.webp?v=8df0614a67","w":1000,"h":500}};
 window.IMP_ARENA={"fg":{"src":"arenas/imp/fg.webp?v=5f72a113fd","w":1500,"h":156,"base":31.1},"m1":{"src":"arenas/imp/m1.webp?v=75b17a1268","w":1300,"h":222,"base":180.7},"m2":{"src":"arenas/imp/m2.webp?v=f59a6db198","w":1200,"h":323,"base":201.4},"m3":{"src":"arenas/imp/m3.webp?v=dfddc984d8","w":1100,"h":402,"base":240.6},"bg":{"src":"arenas/imp/bg.webp?v=b830e9787d","w":1000,"h":500}};
 ARENA_PICS["ogre"]={"src":"arenas/ogre/picture.webp?v=9e7b479ab1","row":0.725};
 ARENA_PICS["orc"]={"src":"arenas/orc/picture.webp?v=fac0e38d0e","row":0.755};
@@ -1811,126 +1810,13 @@ function drawFighterAny(g,f,x,y){
 }
 
 /* ---------------- Stage ---------------- */
-const SKY=mk(WMAX,H), SCENE=mk(WMAX,H), CLOUD=mk(44,18);
-function fillCircle(g,cx,cy,r,col){ g.fillStyle=col; for(let y=-r;y<=r;y++){ const w=Math.floor(Math.sqrt(r*r-y*y)); g.fillRect(cx-w,cy+y,2*w+1,1); } }
-function seeded(seed){ let s=seed; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
-function buildScene(){
-  let g=SKY.getContext('2d'); g.clearRect(0,0,WMAX,H);
-  const bands=['#4a8fea','#5a9ef0','#6aadf4','#7dbcf6','#93caf7','#acd8f7','#c6e5f6'];
-  for(let i=0;i<bands.length;i++){
-    g.fillStyle=bands[i]; g.fillRect(0,i*16,W,i===bands.length-1?H:16);
-    if(i>0){ g.fillStyle=bands[i-1]; for(let x=0;x<W;x+=2) g.fillRect(x,i*16,1,1); for(let x=1;x<W;x+=4) g.fillRect(x,i*16+1,1,1); }
-  }
-  const cg=CLOUD.getContext('2d'); cg.clearRect(0,0,44,18);
-  fillCircle(cg,12,11,6,'#d9ecfb'); fillCircle(cg,22,8,8,'#d9ecfb'); fillCircle(cg,32,11,6,'#d9ecfb');
-  fillCircle(cg,12,10,5,'#fff'); fillCircle(cg,22,7,7,'#fff'); fillCircle(cg,32,10,5,'#fff');
-  cg.fillStyle='#d9ecfb'; cg.fillRect(6,14,32,3);
-
-  g=SCENE.getContext('2d'); g.clearRect(0,0,W,H);
-  const R=seeded(7);
-  // far ridges
-  for(let x=0;x<W;x++){
-    const my=Math.round(92+9*Math.sin(x*0.031)+6*Math.sin(x*0.074+1.3)+3*Math.sin(x*0.17));
-    g.fillStyle='#8aa9da'; g.fillRect(x,my,1,140-my);
-    g.fillStyle=my<88?'#e2ecf8':'#a6c0e7'; g.fillRect(x,my,1,my<88?2:1);
-    const ny=Math.round(108+6*Math.sin(x*0.05+2)+4*Math.sin(x*0.11));
-    g.fillStyle='#6f93c8'; g.fillRect(x,ny,1,140-ny);
-  }
-  // rolling hills
-  [[30,132,26],[112,138,34],[205,130,24],[292,134,32],[250,142,22]].map(([x,y,r])=>[Math.round(x*W/320),y,r]).forEach(([x,y,r])=>{
-    fillCircle(g,x,y,r+1,'#2f7a3d'); fillCircle(g,x,y,r,'#57b85e');
-    fillCircle(g,x-Math.round(r*0.3),y-Math.round(r*0.35),Math.round(r*0.45),'#6cc86b');
-  });
-  // tree line
-  for(let x=-4;x<W+8;x+=17){
-    const tx=x+Math.round(R()*6), ty=126+Math.round(R()*4), r=6+Math.round(R()*2);
-    g.fillStyle='#5a3d24'; g.fillRect(tx-1,ty+r-2,3,8);
-    fillCircle(g,tx,ty,r+1,'#1f5f30'); fillCircle(g,tx,ty,r,'#2f8f45'); fillCircle(g,tx-2,ty-2,Math.round(r*0.5),'#46ad55');
-  }
-  // stone wall
-  g.fillStyle='#6d645e'; g.fillRect(0,137,W,21);
-  for(let row=0;row<3;row++){
-    const y=139+row*6, off=row%2?8:0;
-    for(let x=-off;x<W;x+=16){
-      g.fillStyle=R()<0.5?'#9b9089':'#a59a92'; g.fillRect(x+1,y,14,5);
-      g.fillStyle='#b8aea6'; g.fillRect(x+1,y,14,1);
-    }
-  }
-  g.fillStyle='#c9c0b7'; g.fillRect(0,134,W,3); g.fillStyle='#e0d8cf'; g.fillRect(0,134,W,1);
-  g.fillStyle='#6d645e'; g.fillRect(0,137,W,1);
-  for(let i=0;i<26;i++){ g.fillStyle=R()<0.5?'#5aa04a':'#78bf5a'; g.fillRect(Math.round(R()*W),134+Math.round(R()*2),2+Math.round(R()*3),1); }
-  // squat rack
-  const steel='#3c4250', steelL='#6b7486';
-  [20,54].forEach(x=>{ g.fillStyle=steel; g.fillRect(x,96,4,62); g.fillStyle=steelL; g.fillRect(x,96,1,62);
-    g.fillStyle='#1d2029'; for(let y=100;y<150;y+=6) g.fillRect(x+2,y,1,1);
-    g.fillStyle=steel; g.fillRect(x-3,155,10,3); });
-  g.fillStyle=OUT; g.fillRect(6,110,64,4);
-  g.fillStyle='#c7ccd4'; g.fillRect(6,111,64,2);
-  [[8,'#3b7cff'],[63,'#3b7cff']].forEach(([x,rim])=>{ g.fillStyle=OUT; g.fillRect(x-1,103,7,18);
-    g.fillStyle='#1d2029'; g.fillRect(x,104,5,16); g.fillStyle=rim; g.fillRect(x,104,1,16); g.fillRect(x+3,104,1,16); });
-  g.fillStyle=steel; g.fillRect(18,112,4,2); g.fillRect(52,112,4,2);
-  // kettlebell
-  fillCircle(g,80,153,5,OUT); fillCircle(g,80,153,4,'#2a2d36'); g.fillStyle='#4a505e'; g.fillRect(78,150,2,2);
-  g.fillStyle=OUT; g.fillRect(77,145,7,2); g.fillRect(77,145,2,5); g.fillRect(82,145,2,5);
-  // plate tree + leaning plates (anchored to the right edge)
-  g.save(); g.translate(W-320,0);
-  g.fillStyle=steel; g.fillRect(287,116,3,42); g.fillStyle=steelL; g.fillRect(287,116,1,42); g.fillRect(282,155,13,3);
-  [[288,128,7,'#d8432a'],[288,144,9,'#1d2029']].forEach(([x,y,r,col])=>{ fillCircle(g,x,y,r+1,OUT); fillCircle(g,x,y,r,col); fillCircle(g,x,y,Math.round(r*0.55),col==='#1d2029'?'#2c303b':'#b33620'); fillCircle(g,x,y,1,'#cfd4dc'); });
-  [[258,149,9,'#1d2029','#3b7cff'],[271,151,7,'#d8432a','#ff8a5c']].forEach(([x,y,r,col,rim])=>{ fillCircle(g,x,y,r+1,OUT); fillCircle(g,x,y,r,rim); fillCircle(g,x,y,r-1,col); fillCircle(g,x,y,2,'#cfd4dc'); });
-  g.restore();
-  // sign (centered)
-  g.save(); g.translate(Math.round((W-320)/2),0);
-  g.fillStyle='#5a3a1f'; g.fillRect(132,112,4,24); g.fillRect(184,112,4,24);
-  g.fillStyle=OUT; g.fillRect(118,97,84,18);
-  g.fillStyle='#a8693a'; g.fillRect(119,98,82,16);
-  g.fillStyle='#8a5229'; g.fillRect(119,106,82,1); g.fillStyle='#c48650'; g.fillRect(119,98,82,1);
-  g.font=`8px ${FONT}`; g.textAlign='center'; g.textBaseline='top';
-  g.fillStyle='#5a3018'; g.fillText('FAMILY',161,103); g.fillStyle='#ffe6a8'; g.fillText('FAMILY',160,102);
-  g.restore();
-  // ground: grass lip and dirt tiles
-  g.fillStyle='#3a8f3c'; g.fillRect(0,161,W,1);
-  g.fillStyle='#4cb34a'; g.fillRect(0,159,W,2);
-  g.fillStyle='#7fdc5f'; g.fillRect(0,158,W,1);
-  for(let x=0;x<W;x+=3){ if(R()<0.6){ g.fillStyle=R()<0.5?'#5cc455':'#7fdc5f'; g.fillRect(x,157-Math.round(R()),1,2); } }
-  g.fillStyle='#b5733d'; g.fillRect(0,162,W,18);
-  for(let row=0;row<2;row++){
-    const y=162+row*9, off=row%2?10:0;
-    for(let x=-off;x<W;x+=20){
-      g.fillStyle='#8a5229'; g.fillRect(x,y,1,9); g.fillRect(x,y+8,20,1);
-      g.fillStyle='#cf8c52'; g.fillRect(x+1,y,18,1); g.fillRect(x+1,y,1,7);
-    }
-  }
-  for(let i=0;i<40;i++){ g.fillStyle=R()<0.5?'#9a6233':'#d49a63'; g.fillRect(Math.round(R()*W),163+Math.round(R()*16),1,1); }
-}
-const clouds=[{x:20,y:14,v:0.06},{x:140,y:30,v:0.1},{x:250,y:20,v:0.08}];
-// Gym backdrop: scaled to cover the arena; image row FLOOR_ROW (on the polished floor) sits at GROUND.
-const GYMIMG=new Image(), GYMC=mk(WMAX*2,H*2); let gymReady=false;
-const FLOOR_ROW=0.878;  // fraction of the image height where the fighters' feet land (front half of the floor)
-function buildGym(){
-  if(!gymReady) return;
-  const g=GYMC.getContext('2d'); g.clearRect(0,0,GYMC.width,GYMC.height);
-  const ar=GYMIMG.naturalWidth/GYMIMG.naturalHeight;
-  let hd=Math.max(GROUND/FLOOR_ROW, W/ar, (H-GROUND)/(1-FLOOR_ROW));   // smallest scale that still covers the screen
-  let y0=GROUND-FLOOR_ROW*hd; if(y0>0){ hd+=y0/FLOOR_ROW; y0=GROUND-FLOOR_ROW*hd; }
-  const wd=hd*ar, x0=(W-wd)/2;
-  g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
-  g.drawImage(GYMIMG,x0*2,y0*2,wd*2,hd*2);
-}
-// 2v2 and free-for-all use their own backdrop (Alex's house at night, art/originals/house-backdrop-multi.png),
-// drawn as a far-away layer in screen space: it zooms and pans less than the fighters, so they read as standing in
-// the street in front of the house, bigger than the house's own scale. Falls back to the gym until it loads.
-//  MULTI_FLOOR_ROW: image row (fraction of height) that lines up with the fighters' feet, out in the street.
-//  HOUSE_H1: backdrop height in screen units at camera zoom 1 (smaller = fighters look bigger next to the house).
-//  HOUSE_ZPOW: how much the backdrop follows the camera zoom (0 = not at all, 1 = same as the fighters).
-const HOUSEIMG=new Image(); let houseReady=false; const MULTI_FLOOR_ROW=0.93, HOUSE_H1=246, HOUSE_ZPOW=0.5;
-HOUSEIMG.onload=()=>{ houseReady=true; }; if(window.HOUSE_BG) HOUSEIMG.src=window.HOUSE_BG;
-function drawHouseBg(cam){ drawPicBg(HOUSEIMG,MULTI_FLOOR_ROW,HOUSE_H1,cam); }
-// One-picture arena drawn like the house: a far layer that pans and zooms less than the fighters.
+// (Dec 2026: the gym arena, the drawn sky/grass fallback and the one-picture house were removed; the house is layered now.)
+// One-picture arena (the placeholders): a far layer that pans and zooms less than the fighters.
 // row: fraction of the picture's height where the feet go; h1: picture height on screen at zoom 1.
 function drawPicBg(IMG,row,h1,cam){
   const iw=IMG.naturalWidth, ih=IMG.naturalHeight, ar=iw/ih, z=cam?cam.z:1, cx=cam?cam.cx:AW/2, cy=cam?cam.cy:H/2;
   const gs=(GROUND-cy)*z+H/2;                                   // where the feet line is on screen
-  const hd=Math.max(h1*Math.pow(z,HOUSE_ZPOW), (W+2)/ar, (gs+1)/row), wd=hd*ar;
+  const hd=Math.max(h1*Math.pow(z,PIC_ZPOW), (W+2)/ar, (gs+1)/row), wd=hd*ar;
   const lo=W/(2*z), hi=AW-W/(2*z), t=hi>lo?Math.min(1,Math.max(0,(cx-lo)/(hi-lo))):0.5;
   const x0=-(wd-W)*t, y0=gs-row*hd, bot=y0+hd;
   ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
@@ -1939,7 +1825,7 @@ function drawPicBg(IMG,row,h1,cam){
 }
 // Placeholder arenas, one picture each (Alex, Nov 24 2026; art/originals/arenas/, tools/arena/single_arenas.py).
 // Decoded only when first needed.
-const PIC_H1=230, PICIMG={};
+const PIC_H1=230, PIC_ZPOW=0.5, PICIMG={};   // PIC_ZPOW: how much the picture follows the camera zoom (0 = not at all, 1 = like the fighters)
 function picImg(k){
   const P=window.ARENA_PICS&&window.ARENA_PICS[k]; if(!P) return null;
   if(!PICIMG[k]){ const im=new Image(); im.src=P.src; PICIMG[k]=im; }
@@ -1948,16 +1834,16 @@ function picImg(k){
 /* ---------------- Arenas ----------------
    Picked on fighter select (Alex, Nov 2026). G.arena is the choice (saved as nrb.arena, may be 'random'),
    G.stage the arena of the fight on now (online: the host's pick, sent in the start message).
-   The gym is one screen wide, so it's 1 VS 1 only. */
-const ARENAS={gym:'GYM', slime:'OOZE CAVERNS', imp:'EMBER PITS', goblin:'GOBLIN HIDEOUT', skeleton:'FORGOTTEN CRYPT',
+   The house is the default; every arena works in every fight type (the gym was removed, Dec 2026). */
+const ARENAS={house:'THE HOUSE', slime:'OOZE CAVERNS', imp:'EMBER PITS', goblin:'GOBLIN HIDEOUT', skeleton:'FORGOTTEN CRYPT',
   orc:'WARBORN STRONGHOLD', troll:'HOLLOW GORGE', ogre:'IRONFORGE', golem:'RUNIC SANCTUARY', demon:'INFERNAL THRONE',
-  dragon:"DRAGON'S SUMMIT", forgotten:'SHATTERED REALM', house:'THE HOUSE'};   // monster arenas use the monster's key
+  dragon:"DRAGON'S SUMMIT", forgotten:'SHATTERED REALM'};   // monster arenas use the monster's key
 const ARENA_ALL=Object.keys(ARENAS);
-const arenaList=fm=>fm==='1v1'?ARENA_ALL:ARENA_ALL.filter(a=>a!=='gym');
+const arenaList=fm=>ARENA_ALL;
 function arenaFor(fm,choice){   // turn the choice into a real arena for this fight type
   const L=arenaList(fm);
   if(choice==='random') return L[Math.floor(Math.random()*L.length)];
-  return L.includes(choice)?choice:(fm==='1v1'?'gym':'house');
+  return L.includes(choice)?choice:'house';
 }
 // Layered arenas: five layers from Alex, back to front, each with how much it follows the camera (1 = moves with the
 // fighters). Every layer's base row ('base') sits on the fighters' feet line; the sky ('bg') puts row bgRow there.
@@ -1971,14 +1857,15 @@ const LAYERED={
          fx:(k,x0,y0,sc)=>{ if(OOZE.ready!==true) return; if(k==='m1') oozeLake(x0,y0,sc); else if(k==='m2') oozeLedges(x0,y0,sc); }},
   imp:{v:'IMP_ARENA', bgRow:0.66, fill:'#3a0618', init:()=>emberInit(), tick:()=>EMB.t++,
        fx:(k,x0,y0,sc)=>{ if(EMB.ready===true) emberFx(k,x0,y0,sc); }, after:()=>{ if(EMB.ready===true) emberDrift(); }},
+  house:{v:'HOUSE_ARENA', bgRow:0.8, fill:'#06102a', init:()=>{}, tick:()=>{}, fx:()=>{}},   // three layers, no motion yet
   goblin:{v:'GOBLIN_ARENA', bgRow:0.56, fill:'#2a6f8f', init:()=>gobArenaInit(), tick:()=>GBX.t++,
        fx:(k,x0,y0,sc)=>{ if(GBX.ready===true) gobArenaFx(k,x0,y0,sc); }, after:()=>{ if(GBX.ready===true) gobFireflies(); }},
 };
 const LIMG={}; let ARENA_DRIFT=0;
 function layImgs(st){
   const A=LAYERED[st], D=A&&window[A.v]; if(!D) return null;
-  if(!LIMG[st]){ LIMG[st]={}; for(const [k] of LAY_P){ const im=new Image(); im.src=D[k].src; LIMG[st][k]=im; } }
-  const I=LIMG[st]; return LAY_P.every(([k])=>I[k].complete&&I[k].naturalWidth)?I:null;
+  if(!LIMG[st]){ LIMG[st]={}; for(const [k] of LAY_P) if(D[k]){ const im=new Image(); im.src=D[k].src; LIMG[st][k]=im; } }
+  const I=LIMG[st]; return Object.values(I).every(im=>im.complete&&im.naturalWidth)?I:null;
 }
 /* Ooze Caverns motion (Alex, Nov 26 2026: "slime pools ooze and the slime bubbles float up"). Visual only, so it may use
    Math.random. Made once from the layer pictures: OOZE.lake = the slime lake's pixels (m1), OOZE.fall = the bright slime
@@ -2258,7 +2145,7 @@ function drawLayered(st,I,cam){
   ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
   if(!R.started){ R.started=1; R.init(); } R.tick();
   for(const [k,p] of LAY_P){
-    const L=A[k], im=I[k];
+    const L=A[k], im=I[k]; if(!L) continue;   // an arena may leave out layers (the house has bg, m2 and fg)
     const off=(AW/2-cx)*z*p+ARENA_DRIFT*(1-p);                  // camera parallax + 1 VS 1 drift (the floor never drifts)
     let wl=W+Math.max(0,AW*z-W)*p+2*dmax*(1-p)+(p<1?2:0);      // just wide enough to cover the screen wherever the camera goes
     if(k==='bg'){                                               // fills the screen; its horizon (row bgRow) on the feet line
@@ -2271,18 +2158,6 @@ function drawLayered(st,I,cam){
   if(R.after) R.after();
   ctx.restore();
 }
-const GYMM=mk(2,2); let GYMM_Y=0, GYMM_H=H, gymmFor=0;
-function buildGymMulti(){
-  if(!gymReady || gymmFor===AW*1000+W) return; gymmFor=AW*1000+W;
-  const IMG=GYMIMG, FR=FLOOR_ROW;
-  const zmin=W/AW, top=GROUND-GROUND/zmin-4, bot=GROUND+(H-GROUND)/zmin+4, ar=IMG.naturalWidth/IMG.naturalHeight;
-  const hd=Math.max(AW/ar,(GROUND-top)/FR,(bot-GROUND)/(1-FR)), wd=hd*ar, y0=GROUND-FR*hd, x0=(AW-wd)/2;
-  GYMM_Y=Math.min(top,y0); GYMM_H=Math.max(bot,y0+hd)-GYMM_Y;
-  GYMM.width=Math.round(AW*2); GYMM.height=Math.round(GYMM_H*2);
-  const g=GYMM.getContext('2d'); g.fillStyle='#14121c'; g.fillRect(0,0,GYMM.width,GYMM.height);
-  g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(IMG,x0*2,(y0-GYMM_Y)*2,wd*2,hd*2);
-}
-GYMIMG.onload=()=>{ gymReady=true; buildGym(); }; GYMIMG.src=window.GYM_BG;
 
 /* ---------------- Audio ----------------
    Everything is synthesized with Web Audio (no sound files): sound effects go through a short room reverb,
@@ -2528,7 +2403,7 @@ function clearTaps(){ KEYS.forEach(k=>taps[k]=false); }
 
 /* ---------------- Game state ---------------- */
 const G={fmode:(()=>{ try{ return localStorage.getItem('nrb.fmode')||'1v1'; }catch(e){ return '1v1'; } })(), cpuPicks:['random','random','random'], teamPicks:(()=>{ try{ const t=JSON.parse(localStorage.getItem('nrb.teams')); if(Array.isArray(t)&&t.length===4&&t.every(x=>x===0||x===1||x===2)) return t; }catch(e){} return [0,0,1,1]; })(), multi:false, teams:false,
-  arena:(()=>{ try{ return localStorage.getItem('nrb.arena')||'gym'; }catch(e){ return 'gym'; } })(), stage:null,
+  arena:(()=>{ try{ const a=localStorage.getItem('nrb.arena'); return !a||a==='gym'?'house':a; }catch(e){ return 'house'; } })(), stage:null,   // the gym is gone (Dec 2026)
   rules:{mode:'bestof',bestOf:5,minutes:2,stocks:3}, mclock:0, sudden:false, mode:'menu', paused:false, diff:'normal', pick:'ac', cpuPick:'random', f:null, proj:[], parts:[], shake:0, hitstop:0, slow:0,
   round:1, timer:60, ft:0, phase:'intro', pt:0, winner:null, combo:null, t:0};
 
@@ -4498,7 +4373,6 @@ function updProj(){
 /* ---------------- Step ---------------- */
 function step(){
   G.t++;
-  clouds.forEach(c=>{ c.x+=c.v; if(c.x>W+4) c.x=-48; });
   if(G.mode!=='play'||G.paused){ clearTaps(); return; }
   if(G.hitstop>0){ G.hitstop--; return; }
   if(G.slow>0){ G.slow--; if(G.slow%2) return; }
@@ -4987,21 +4861,16 @@ function drawFrame(){
 }
 function render(){
   ctx.setTransform(RES,0,0,RES,RES*MX,0); ctx.imageSmoothingEnabled=false;
-  if(!gymReady){ ctx.drawImage(SKY,0,0); clouds.forEach(c=>ctx.drawImage(CLOUD,Math.round(c.x),c.y)); }
-  else { ctx.fillStyle='#14121c'; ctx.fillRect(0,0,W,H); }
+  ctx.fillStyle='#14121c'; ctx.fillRect(0,0,W,H);   // until the arena's pictures are in
   let sx=0,sy=0;
   G.shake=0;   // no screen shake anywhere (Alex, Nov 2026: "I don't want any sort of shaking"); hits still flash, spark and freeze briefly
   ctx.save(); ctx.translate(sx,sy);
   const base=G.mode==='play'?baseCam():null;
   const cam=G.mode==='play'?(cineCam(base)||base):null; LASTCAM=cam;
-  const stage=G.mode==='play'?(G.stage||(G.multi?'house':'gym')):'gym';
+  const stage=G.mode==='play'?(G.stage||'house'):'house';
   const layI=LAYERED[stage]&&layImgs(stage), slimeBg=!!layI; if(layI) drawLayered(stage,layI,cam);
-  const houseBg=stage==='house' && houseReady; if(houseBg) drawHouseBg(cam);
-  const pic=!slimeBg&&!houseBg&&picImg(stage); if(pic) drawPicBg(pic,window.ARENA_PICS[stage].row,PIC_H1,cam);
+  const pic=!slimeBg&&picImg(stage); if(pic) drawPicBg(pic,window.ARENA_PICS[stage].row,PIC_H1,cam);
   if(cam){ ctx.translate(W/2,H/2); ctx.scale(cam.z,cam.z); ctx.translate(-cam.cx,-cam.cy); ctx.imageSmoothingEnabled=true; }
-  if(houseBg||slimeBg||pic){}
-  else if(G.multi && G.mode==='play'){ buildGymMulti(); if(gymReady) ctx.drawImage(GYMM,0,GYMM_Y,AW,GYMM_H); }
-  else if(gymReady) ctx.drawImage(GYMC,0,0,W*2,H*2,0,0,W,H); else ctx.drawImage(SCENE,0,0);
   if(!cam||cam.z===1) ctx.imageSmoothingEnabled=false;
   if(G.f && G.mode==='play'){
     for(const f of G.f){
@@ -5314,8 +5183,7 @@ fmodeSel.addEventListener('change',()=>{
   G.fmode=fmodeSel.value; try{ localStorage.setItem('nrb.fmode',G.fmode); }catch(e){} sfx('select'); renderCpuSlots(); refreshOptsLabel(); renderArenaSel();
   if(NET.room && NET.role==='host'){ NET.mode=G.fmode; resetReady(); lobbyUpdate(); }
 });
-// ---- Arena picker: the arenas that fit this fight type, plus Random. A choice that doesn't fit (the gym in Teams)
-// shows the fight type's default but stays saved, so going back to 1 VS 1 brings it back.
+// ---- Arena picker: every arena, plus Random. A saved choice that no longer exists (the old gym) shows the house.
 const arenaSel=document.getElementById('arenaSel');
 function renderArenaSel(){
   const L=arenaList(G.fmode), cur=G.arena==='random'||L.includes(G.arena)?G.arena:arenaFor(G.fmode,G.arena);
@@ -5429,7 +5297,7 @@ function showResultMulti(){
 const KEYBITS=['left','right','up','down','punch','kick','special','block','super'];
 const enc=o=>KEYBITS.reduce((b,k,i)=>b|(o[k]?1<<i:0),0);
 const dec=b=>{ const o={}; KEYBITS.forEach((k,i)=>o[k]=!!(b&(1<<i))); return o; };
-const HASH_EVERY=30, KEEP=900, NET_V=42;   // 42: Raven & Pup Defense 7; 41: Reaper (Nov 28 2026)
+const HASH_EVERY=30, KEEP=900, NET_V=43;   // 43: the gym arena removed (an old phone could pick it); 42: Raven & Pup Defense 7; 41: Reaper (Nov 28 2026)
 function sendTo(c,m){ try{ c&&c.send(m); }catch(e){} }
 function netSend(m){ if(NET.role==='host') NET.conns.forEach(x=>sendTo(x.c,m)); else sendTo(NET.conn,m); }
 // Button presses travel on a second, "fast" connection that doesn't make messages wait in line behind a late
@@ -5598,7 +5466,7 @@ setInterval(keepAwake,1500); document.addEventListener('visibilitychange',keepAw
 // version.json next to index.html. Alex (Nov 20 2026): check only when the app is opened (launch, or coming back on
 // screen), tell the player, load the new version right away if they're on a menu, and otherwise tell them to close and
 // reopen the app. After an update loads, a message says so (the last build seen is kept in localStorage nrb.build).
-const BUILD_ID='187940c8bdb1'; let UPD=null, updTold=false;
+const BUILD_ID='53570ff1fc62'; let UPD=null, updTold=false;
 function toast(msg,ms=4000){
   let t=document.getElementById('updToast');
   if(!t){ t=document.createElement('div'); t.id='updToast'; t.setAttribute('role','status'); document.body.appendChild(t); }
@@ -5771,7 +5639,7 @@ function startOnline(o){
     G.f=[mkF(o.keys[0],0,false),mkF(o.keys[1],1,false)];
     G.f[1].alt=o.keys[0]===o.keys[1];
   } else setupMulti(o.keys,o.cpus,o.fm==='2v2',i=>(o.teams||[0,0,1,1])[i]);   // Teams: the host's team picks
-  fit(); buildScene(); buildGym(); G.stage=o.stage||(o.fm==='1v1'?'gym':'house');
+  fit(); G.stage=o.stage||'house';
   G.f.forEach((f,i)=>{ f.tag=f.cpu?'CPU':(i===NET.local?'YOU':'P'+(i+1)); });
   G.diff=o.diff||G.diff;
   G.rs=o.seed>>>0; arnd=G.multi?()=>{ G.rs=(G.rs*1664525+1013904223)>>>0; return G.rs/4294967296; }:rnd;
@@ -5941,7 +5809,7 @@ function fit(){
   if(nw!==W||nvw!==VW){
     const wChanged=nw!==W;
     W=nw; VW=nvw; MX=Math.floor((VW-W)/2); if(!G.multi) AW=W; cv.width=VW*RES; cv.height=HV*RES; ctx.imageSmoothingEnabled=false;
-    if(wChanged){ buildScene(); buildGym(); if(G.f) G.f.forEach(f=>{ f.x=Math.max(12,Math.min(AW-12,f.x)); }); }
+    if(wChanged){ if(G.f) G.f.forEach(f=>{ f.x=Math.max(12,Math.min(AW-12,f.x)); }); }
   }
   const sc=Math.min(r.width/VW,r.height/HV);
   const res=Math.max(2,Math.min(6,Math.ceil(sc*(window.devicePixelRatio||1)-0.15)));   // HD test: one canvas pixel per screen pixel
@@ -5950,8 +5818,7 @@ function fit(){
 }
 addEventListener('resize',fit); new ResizeObserver(fit).observe(wrap); fit();
 
-buildScene();
-if(document.fonts && document.fonts.load) document.fonts.load(`8px "Press Start 2P"`).then(buildScene).catch(()=>{});
+if(document.fonts && document.fonts.load) document.fonts.load(`8px "Press Start 2P"`).catch(()=>{});
 
 let lastMulti=false, last=performance.now(), acc=0, lastSp=null, lastVs=false, lastSu=null, lastCine=false; const suBtn=document.getElementById('suBtn'); const appEl=document.getElementById('app');
 function loop(now){
