@@ -4,7 +4,7 @@
 # rect back by HD when it draws (see the drawImage patch in src/game.html) and smooths the result.
 import os, io, base64
 from PIL import Image
-HD = int(os.environ.get('HD', '1'))
+HD = float(os.environ.get('HD', '1')); HD = int(HD) if HD.is_integer() else HD   # a fraction is fine too (the Dragon uses 1.75)
 
 
 def atlas_hd(items, W=2048):
@@ -15,7 +15,7 @@ def atlas_hd(items, W=2048):
         pos[name] = (x, y, w, h, ax, ay, dv); x += w + 2; sh = max(sh, h)
     A = Image.new('RGBA', (W, y + sh), (0, 0, 0, 0))
     for name, im, ax, ay, dv in items: A.paste(Image.fromarray(im, 'RGBA'), pos[name][:2])
-    buf = io.BytesIO(); A.save(buf, 'WEBP', quality=92, method=6, alpha_quality=100)
+    buf = io.BytesIO(); A.save(buf, 'WEBP', quality=int(os.environ.get('Q', '92')), method=6, alpha_quality=100)
     return 'data:image/webp;base64,' + base64.b64encode(buf.getvalue()).decode(), pos, len(buf.getvalue())
 
 

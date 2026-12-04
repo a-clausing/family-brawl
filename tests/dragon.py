@@ -1,7 +1,7 @@
-"""Ancient Dragon (Nov 21 2026, spec art/specs/ancient-dragon.txt): the Tail Sweep reaches medium range (he lurches forward
-as he twists), hits hard and sends the victim hopping back on their feet (no fall), and misses out of range; Inferno Breath
-burns everyone in front of him up to its cap and knocks them down, a blocker takes a little and stays up, anyone behind
-him is safe (even in free-for-all), and a jumper in front is still caught (supers can't be jumped).
+"""Ancient Dragon (Dec 2026, his high-detail art): the Fireball crosses the stage and hits like a punch (no fall), little when
+blocked; Inferno Breath (he flies across the arena breathing fire down, comes back in from the other edge and lands where he
+started) hits every opponent once wherever they stand (in front, behind, jumping) for 44 with a knockdown, a blocker takes a
+quarter and stays up, and he ends on his starting spot.
 
   python3 tests/dragon.py
 """
@@ -17,32 +17,32 @@ JS = """
   const out={};
   function one(){ G.mode='play'; G.paused=false; G.multi=false;
     G.f=[mkF('dragon',0,false),mkF('becky',1,false)]; G.round=1; startRound(); G.phase='fight'; G.f.forEach(f=>f.netIn=inp()); }
-  function sweep(gap){
-    one(); G.f[0].x=80; G.f[1].x=80+gap; G.f[0].dir=1; G.f[1].dir=-1;
+  function ball(gap,block){
+    one(); G.f[0].x=80; G.f[1].x=80+gap; G.f[0].dir=1; G.f[1].dir=-1; G.f[1].netIn=inp({block:!!block});
     G.f[0].netIn=inp({special:true}); step(); G.f[0].netIn=inp();
-    let down=false, air=false; for(let i=0;i<70;i++){ step(); if(G.f[1].kd) down=true; if(!G.f[1].onGround) air=true; }
-    return {dmg:200-G.f[1].hp, down, air, dist:Math.round(G.f[1].x-G.f[0].x)};
+    let down=false; for(let i=0;i<120;i++){ step(); if(G.f[1].kd) down=true; }
+    return {dmg:200-G.f[1].hp, down};
   }
-  out.near=sweep(70); out.mid=sweep(110); out.far=sweep(170);
-  function breath(mode){
-    one(); G.f[0].x=110; G.f[1].x=170; G.f[0].dir=1; G.f[1].dir=-1; G.f[0].meter=100;
-    G.f[0].netIn=inp({super:true}); step(); G.f[0].netIn=inp();
-    let down=false, jumpHit=false;
-    for(let i=0;i<400;i++){
-      const pr=G.proj.find(p=>p.type==='dfire');
+  out.near=ball(90); out.far=ball(250); out.blocked=ball(90,true);
+  function breath(mode,x1){
+    one(); G.f[0].x=150; G.f[1].x=x1; G.f[0].dir=1; G.f[1].dir=x1>150?-1:1; G.f[0].meter=100;
+    G.f[0].netIn=inp({super:true}); step(); G.f[0].netIn=inp(); G.f[0].dir=1;
+    let down=false, jumpHit=false, wrapped=false, minx=999, maxx=-999;
+    for(let i=0;i<500;i++){
       G.f[1].netIn=inp(mode==='block'?{block:true}:mode==='jump'?{up:true}:{});
-      const hp=G.f[1].hp; step(); if(G.f[1].kd) down=true; if(mode==='jump' && G.f[1].hp<hp && G.f[1].y<148) jumpHit=true;
-      if(i>120 && !G.f[0].sup && !G.proj.length) break;
+      const hp=G.f[1].hp; step(); if(G.f[1].kd) down=true; if(mode==='jump'&&G.f[1].hp<hp&&G.f[1].y<148) jumpHit=true;
+      const s=G.f[0].sup; if(s&&s.rx!=null){ minx=Math.min(minx,s.rx); maxx=Math.max(maxx,s.rx); if(s.wrap) wrapped=true; }
+      if(i>150 && !G.f[0].sup) break;
     }
-    return {dmg:200-G.f[1].hp, down, jumpHit, self:200-G.f[0].hp};
+    return {dmg:200-G.f[1].hp, down, jumpHit, wrapped, minx:Math.round(minx), maxx:Math.round(maxx), end:Math.round(G.f[0].x), self:200-G.f[0].hp, over:!G.f[0].sup};
   }
-  out.stand=breath('stand'); out.block=breath('block'); out.jump=breath('jump');
+  out.stand=breath('stand',230); out.behind=breath('stand',60); out.close=breath('stand',185); out.block=breath('block',230); out.jump=breath('jump',230);
   __sim.setupMulti(['dragon','becky','bmoney','imp'],[false,false,false,false],false);
-  G.phase='fight'; G.f[0].x=300; G.f[1].x=380; G.f[2].x=520; G.f[3].x=160; G.f[0].dir=1;
+  G.phase='fight'; G.f[0].x=300; G.f[1].x=380; G.f[2].x=560; G.f[3].x=120; G.f[0].dir=1;
   G.f.forEach(f=>{ f.netIn=inp(); f.inv=0; }); G.f[0].meter=100;
   G.f[0].netIn=inp({super:true}); step(); G.f[0].netIn=inp(); G.f[0].dir=1;
-  for(let i=0;i<400;i++){ step(); if(i>120 && !G.f[0].sup && !G.proj.length) break; }
-  out.multi=G.f.slice(1).map(f=>200-f.hp);
+  for(let i=0;i<600;i++){ step(); if(i>150 && !G.f[0].sup) break; }
+  out.multi=G.f.slice(1).map(f=>200-f.hp); out.multiEnd=Math.round(G.f[0].x);
   return out;
 })()
 """
@@ -56,17 +56,20 @@ async def main():
         await pg.goto(page_url('sim.html')); await pg.wait_for_timeout(400); await pg.evaluate("__sim.setW(390)")
         r = await pg.evaluate(JS)
         print(json.dumps(r))
-        m = r['multi']
+        m = r['multi']; st = r['stand']
         ok = {
-            'tail sweep hits close, no fall': r['near']['dmg'] >= 10 and not r['near']['down'],
-            'tail sweep reaches medium range': r['mid']['dmg'] >= 10,
-            'victim hops back on their feet': r['near']['air'] and r['near']['dist'] > 90,
-            'tail sweep misses far away': r['far']['dmg'] == 0,
-            'breath: capped big hit, knocked down': r['stand']['dmg'] == 50 and r['stand']['down'] and r['stand']['self'] == 0,
-            'breath: blocker takes a little, stays up': 0 < r['block']['dmg'] <= 20 and not r['block']['down'],
+            'fireball hits, no fall': r['near']['dmg'] >= 8 and not r['near']['down'],
+            'fireball crosses the stage': r['far']['dmg'] >= 8,
+            'fireball blocked: little': 0 <= r['blocked']['dmg'] <= 4,
+            'breath: 44 and knocked down': st['dmg'] == 44 and st['down'] and st['self'] == 0,
+            'breath: flies off and comes back around': st['wrapped'] and st['maxx'] > 390 and st['minx'] < 0,
+            'breath: lands where he started': st['end'] == 150 and st['over'],
+            'breath: the one behind him is hit too': r['behind']['dmg'] == 44,
+            'breath: right next to him is hit too': r['close']['dmg'] == 44,
+            'breath: blocker takes a quarter, stays up': 0 < r['block']['dmg'] <= 11 and not r['block']['down'],
             'breath catches a jumper': r['jump']['jumpHit'] and r['jump']['dmg'] >= 40,
-            'free-for-all: everyone in front burned': m[0] >= 40 and m[1] >= 40,
-            'free-for-all: the one behind him is safe': m[2] == 0,
+            'free-for-all: everyone hit once': all(x == 44 for x in m),
+            'free-for-all: lands where he started': r['multiEnd'] == 300,
         }
         for k, v in ok.items(): print(f'{k:42} {"ok" if v else "FAIL"}')
         print('errors', errs or 'none'); print('ALL OK' if all(ok.values()) and not errs else 'FAILED')
