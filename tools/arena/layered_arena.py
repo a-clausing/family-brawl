@@ -1,6 +1,7 @@
 """Layered arenas: cut Alex's five layers off their screen colour (green, blue or magenta) and pack them
 into arenas/<key>/ (WebP pictures; arena.json has each layer's base row; the game sees it as window.<KEY>_ARENA).
 Run from the repo root: python3 tools/arena/layered_arena.py imp
+An arena can leave out mid layers (the house has fg, m2 and bg only).
 (Slime's Ooze Caverns still uses its own slime_arena.py, which this was copied from.)"""
 import base64, io, json, sys, numpy as np
 import sys, os
@@ -15,6 +16,9 @@ ARENAS = {
     'goblin': {'src': 'art/originals/goblin-arena/', 'var': 'GOBLIN_ARENA',
                'files': {'fg': 'foreground.png', 'm1': 'mid1-camp-edge.png', 'm2': 'mid2-towers.png',
                          'm3': 'mid3-hilltop-camp.png', 'bg': 'background.png'}},
+    # The House (Dec 2026): three layers only, the street, the house with its yard and trees, and the night sky
+    'house': {'src': 'art/originals/house-arena/', 'var': 'HOUSE_ARENA',
+              'files': {'fg': 'foreground.png', 'm2': 'mid-house.png', 'bg': 'background.png'}},
 }
 OUT_W = {'fg': 1500, 'm1': 1300, 'm2': 1200, 'm3': 1100, 'bg': 1000}   # enough detail for a phone screen
 
